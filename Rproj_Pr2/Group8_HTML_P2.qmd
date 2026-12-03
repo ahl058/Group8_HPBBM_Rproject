@@ -5,11 +5,11 @@ format: html
 editor: visual
 ---
 
-## Quarto
+## Proyecto 2: Estudio del tejido adiposo de ratón
 
-Quarto enables you to weave together content and executable code into a finished document. To learn more about Quarto see <https://quarto.org>.
+**Introdución**
 
-## Running Code
+Running Code
 
 When you click the **Render** button a document will be generated that includes both content and the output of embedded code. You can embed code like this:
 
