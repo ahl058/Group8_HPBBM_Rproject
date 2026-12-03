@@ -1,17 +1,39 @@
 ---
 title: "Group_8_proyect2"
-author: "Alicia Esteban, Alejandro Hernández López y Carla Montero García"
-format: html
+author: "Group 8: Alicia Esteban, Alejandro Hernández López y Carla Montero García"
+format: 
+  html:
+    toc: true
+    toc-location: left
+
 editor: visual
 ---
 
 ## Proyecto 2: Estudio del tejido adiposo de ratón
 
-**Introdución**
+```{r}
+#| label: setup
+#| include: false #Preguntar a Modesto si dejamos el código visto o no
 
-1.  **Instalación y carga de paquetes**
+# 1. Cargar todas las librerías necesarias para ejecutar el proyecto.
+# Instalar previamente los paquetes necesarios via consola (sólo 1 vez):
+# install.packages(c("dplyr","ggplot2","DT"))
 
-2.  **Cargar datos**
+library(dplyr)  
+library(ggplot2)
+library(DT)
+
+```
+
+1.  **Background biológico**
+
+El principal reservorio energético del organismo es el tejido adiposo blanco, formado por adipocitos. Está especializado en almacenar el exceso calórico en foma de triglicéridos dentro de una gran gota lipídica que ocupa la mayor parte del citoplasma celular. Su capacidad dinámica le permite regular el excedente lipídico circulante evitando la formación de depósito de grasas ectópico o lipotoxicidad en óganos metabólicamente sensibles como el hígado y el músculo esquelético.
+
+Ante un balance energético positivo inducido por una dieta alta en grasas (**HFD**) en contraste con una dieta equilibrada (**CTRL**), este tejido remodela su arquitectura mediante dos mecanismos: la **hiperplasia** y la **hipertrofia adipocitaria**. En modelos murinos expuestos a HFD, la hipertrofia constituye la respuesta adaptativa más inmediata y predominante.
+
+En este contexto, nuestro objetivo es evauar de manera cuantitativa, mediante caracterización hitológica y análisis morfométrico, si el incremento ene l tamaño de los adipocitos responde de manera determinante al **tipo de dieta administrada** (HFD frente a CTRL), al **tiempo de exposición dietética** (4 semanas frente a 7 semanas) o si únicamente responde a crecimiento somático y maduración natural asociados al incremento de la edad de los animales.
+
+1.  **Cargar datos**
 
 Running Code
 
