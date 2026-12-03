@@ -9,6 +9,10 @@ editor: visual
 
 **Introdución**
 
+1.  **Instalación y carga de paquetes**
+
+2.  **Cargar datos**
+
 Running Code
 
 When you click the **Render** button a document will be generated that includes both content and the output of embedded code. You can embed code like this:
