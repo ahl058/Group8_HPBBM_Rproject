@@ -167,3 +167,4 @@ ggplot(gr_compare, aes(x=Tiempo, y=OD600_mean, color = Cepa))+
 #Our data follow a sigmoid behavour so a simple exponential model doesn´t fit the curve.
 #Gompertz is a better model for it. It include a parameter (K) for the maximum growth of bacteria.
 
+##Gompertz
