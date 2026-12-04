@@ -4,109 +4,52 @@ library(tidyr)
 library(RColorBrewer)
 
 #===TASK 1: Data pre-processing ===
-# Estoy intentando hacer la función para abrir los archivos
+
+# La función require una carpeta de datos organizados de tal manera que tengas la misma cantidad de replicados para las dos condiciones. 
+# La primera condición la guardará como data1 y la segunda condición como data2, de manera que se pueda llamar con la sintaxis $data1. 
+#  Parametros:
+#   - path: el path relativo de la carpeta data donde se encuentran los datos.
 open_files <- function(path){
-  old <- setwd(path)
+    old <- setwd(path)
   on.exit(setwd(old))
+
   files <- list.files()
   data <- lapply(files, read.delim)
   data1 <- data[1:(length(data)/2)]
-  data1 <- do.call(data1, rbind)
-  return(data1)
+  data1 <- do.call(rbind, data1)
+  data2 <- data[(length(data)/2):length(data)]
+  data2 <- do.call(rbind, data2)
+  return(list(data1 = data1, data2 = data2))
 }
 data <- open_files('data')
+data_no_ara <- data$data1
+data_Ara <- data$data2
 
 # We'll upload the replicates for the data and rename 0D600 column to distinguish between replicates.
 
-replicate_1 <- read.table('data/growth_curves_1.txt', sep='\t', header = TRUE) %>%
-  rename(OD600_1 = OD600)
-replicate_2 <- read.table('data/growth_curves_2.txt', sep='\t', header = TRUE) %>%
-  rename(OD600_2 = OD600)
-replicate_3 <- read.table('data/growth_curves_3.txt', sep='\t', header = TRUE)%>%
-  rename(OD600_3 = OD600)
-replicate_3$Cepa[24] <- 'ΔpiPolB' # It is necessary to change this value because it is incorrect in the data. 
-replicate_3 <- replicate_3 %>%
-  arrange(Cepa == 'ΔpiPolB+piPolB') # The function arrange with a boolean will make the true conditions to locate at the end. 
-
-replicate_4 <- read.table('data/growth_curves_4.txt', sep='\t', header = TRUE)%>%
-  rename(OD600_4 = OD600)
-      #(Errors found while analyzing data already solved)
-
-#Same but for Arabinose replicates files
-
-replicate_Ara1<-read.table("data/growth_curves_Ara1.txt",header=TRUE,sep="\t")%>%
-  rename(OD600_A1=OD600)
-
-replicate_Ara2<-read.table("data/growth_curves_Ara2.txt", header=TRUE,sep="\t")%>%
-  rename(OD600_A2=OD600)
-
-replicate_Ara3<-read.table("data/growth_curves_Ara3.txt", header=TRUE,sep="\t")%>%
-  rename(OD600_A3=OD600)
-
-replicate_Ara4<-read.table("data/growth_curves_Ara4.txt", header=TRUE,sep="\t")%>%
-  rename(OD600_A4=OD600)
 
       #(After checking in the console no error was found, only missing values in some cells, which has 
       #to be taken in account when doing operations beyond
 
 
 # We'll use the function full_join() that joins the columns matching by 'Cepa' and 'Tiempo'. 
-gr_curves <- replicate_1 %>%
 
-  full_join(replicate_2, by = c('Cepa', 'Tiempo')) %>%
-  full_join(replicate_3, by=c('Cepa','Tiempo')) %>%
-  full_join(replicate_4, by = c('Cepa','Tiempo'))
 
 # Once we have all the OD600 columns added, we are going to arrange the rows following the order indicated. 
 #First we define the order we want by turning the column cepa into factors and then establishing the levels
-gr_curves$Cepa<-factor(gr_curves$Cepa,
-                        levels=c("WT", "ΔpiPolB","ΔpiPolB+piPolB"))
 
-gr_curves<-gr_curves %>%
-  arrange(Cepa, Tiempo) %>%
-  #Now we have all rows ordered
-  
-  select(Tiempo, Cepa, OD600_1, OD600_2, OD600_3, OD600_4) %>%
-  
-  # It makes the function to apply the function line per line. We could make it with the function rowMean() but we would have to apply it
-  # to calculate the sd either way, so we calculate the mean with this structure too. 
-  rowwise()%>%
-  
-  # We use mutate to create the mean and sd columns.
-  mutate(OD600_mean = mean(c_across(OD600_1:OD600_4), na.rm = TRUE),
-        OD600_sd = sd(c_across(OD600_1:OD600_4), na.rm = TRUE))%>%    
-  ungroup()%>% #Close the line per line function.
 
-  # rowwise converts it into a tibble
-  as.data.frame() 
-  
-#gr_curves
+
 
 #Now we have to repeat the work with the treated replicates:
 
-gr_curves_Ara<-replicate_Ara1%>%
-  full_join(replicate_Ara2,by= c('Cepa','Tiempo'))%>%
-  full_join(replicate_Ara3, by= c('Cepa','Tiempo'))%>%
-  full_join(replicate_Ara4, by= c('Cepa','Tiempo'))%>%
-  full_join(replicate_Ara5, by= c('Cepa','Tiempo'))%>%
-  full_join(replicate_Ara6, by= c('Cepa','Tiempo'))%>%
-  full_join(replicate_Ara7, by= c('Cepa','Tiempo'))
+
 
 #Again, we have to rearrange rows in the desired order
 
-gr_curves_Ara$Cepa<-factor(gr_curves_Ara$Cepa,
-                           levels=c("WT", "ΔpiPolB","ΔpiPolB+piPolB"))
-gr_curves_Ara<-gr_curves_Ara %>%
-  arrange(Cepa, Tiempo)
 
 #Done this, we calculate mean and standard deviation
-gr_curves_Ara<-gr_curves_Ara %>%
-  select(Tiempo, Cepa, starts_with('OD600_'))%>%
-  rowwise()%>%
-  mutate(OD600_mean=mean(c_across(OD600_A1:OD600_A7),na.rm=TRUE),
-         OD600_sd=sd(c_across(OD600_A1:OD600_A7), na.rm = TRUE))%>%
-  ungroup()%>% #Close line per line function
-  as.data.frame()
+
 
 #gr_curves_Ara #Decomment this to show the generated dataframe
 #(By this moment, task 1 is completed with both experiments(with and without Arabinose)
