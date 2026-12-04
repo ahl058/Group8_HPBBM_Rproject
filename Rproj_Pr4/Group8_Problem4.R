@@ -15,6 +15,7 @@ open_files <- function(path){
 
   files <- list.files()
   data <- lapply(files, read.delim)
+
   data1 <- data[1:(length(data)/2)]
   data1 <- do.call(rbind, data1)
   data2 <- data[(length(data)/2):length(data)]
