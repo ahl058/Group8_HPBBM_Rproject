@@ -4,7 +4,21 @@ library(tidyr)
 library(RColorBrewer)
 
 #===TASK 1: Data pre-processing ===
-
+# Estoy intentando hacer la función para abrir los archivos
+open_files <- function(path){
+  files <- list.files(path)
+  setwd(path)
+  number <- 0
+  for (file in files){
+    all_files <- 
+    name <- paste('file', number)
+    name <- read.table(file, sep='\t', header = TRUE)
+    number <- number + 1
+  }
+  setwd('../')
+}
+(open_files('data'))
+list.dirs('data')
 # We'll upload the replicates for the data and rename 0D600 column to distinguish between replicates.
 
 replicate_1 <- read.table('data/growth_curves_1.txt', sep='\t', header = TRUE) %>%
