@@ -32,10 +32,9 @@ leer_archivos <- function(lista_archivos) {
 datos_todos <- leer_archivos(archivos)
 
 replicas_unicas <- unique(datos_todos$replica)
-mitad_rep <- length(replicas_unicas) / 2
 
-rep_sin_ara <- replicas_unicas[1:mitad_rep]
-rep_con_ara <- replicas_unicas[(mitad_rep + 1):length(replicas_unicas)]
+rep_sin_ara <- replicas_unicas[1:(length(replicas_unicas) / 2)]
+rep_con_ara <- replicas_unicas[((length(replicas_unicas) / 2 + 1)):length(replicas_unicas)]
 
 data_no_ara <- subset(datos_todos, replica %in% rep_sin_ara)
 data_no_ara$Condition <- "Without Arabinose"
@@ -50,13 +49,13 @@ gr_all_long <- bind_rows(data_no_ara, data_Ara)
 print(sum(is.na(gr_all_long$OD600)))
 print(sum(duplicated(gr_all_long[, c("Condition", "Cepa", "replica", "Tiempo")])))
 
+# Hacemos la media de los datos duplicados
 gr_all_long <- aggregate(
   OD600 ~ Condition + Cepa + replica + Tiempo,
   data = gr_all_long,
-  FUN = function(x) mean(x, na.rm = TRUE)
+  FUN = mean
 )
 
-gr_all_long <- subset(gr_all_long, !is.na(OD600) & !is.nan(OD600))
 
 # Defino el orden explícito del factor Cepa para las gráficas y las comparaciones estadísticas
 gr_all_long$Cepa <- factor(
