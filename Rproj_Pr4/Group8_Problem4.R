@@ -70,7 +70,8 @@ gr_all_long <- gr_all_long %>%
 # Separamos en dos tablas para los gráficos
 gr_long     <- subset(gr_all_long, Condition == "Without Arabinose")
 gr_long_Ara <- subset(gr_all_long, Condition == "With Arabinose")
-
+gr_long$replica <- factor(gr_long$replica)
+gr_long_Ara$replica <- factor(gr_long_Ara$replica)
 # Reviso cuántas filas y réplicas hay por condición y cepa
 table(gr_all_long$Condition, gr_all_long$Cepa, gr_all_long$replica)
 
@@ -84,17 +85,24 @@ gr_curves <- gr_long %>%
   summarise(
     OD600_mean = mean(OD600, na.rm = TRUE),
     OD600_sd   = sd(OD600, na.rm = TRUE),
-    .groups = "drop"
-  )
+    .groups = "drop") %>%
+  as.data.frame()
+
 gr_curves_Ara <- gr_long_Ara %>%
   group_by(Cepa, Tiempo) %>%
   summarise(
     OD600_mean = mean(OD600, na.rm = TRUE),
     OD600_sd   = sd(OD600, na.rm = TRUE),
-    .groups = "drop"
-  )
+    .groups = "drop")%>%
+  as.data.frame()
 
 # --- SIN ARABINOSA ---
+
+lines_no_Ara <- ggplot(gr_long, aes(x = Tiempo, y=OD600, group = replica, col = replica))+
+  geom_point()+
+  geom_line()+
+  facet_wrap(.~Cepa)
+print(lines_no_Ara)
 
 p_sin_ara <- ggplot(gr_long, aes(x=Tiempo, y=OD600, fill = replica))+
   geom_col()+
