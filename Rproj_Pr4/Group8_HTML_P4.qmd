@@ -1,0 +1,28 @@
+title: "Group_8_proyect4"
+author: "Alicia Esteban, Alejandro Hernández López y Carla Montero García"
+format: html
+author: "Group 8: Alicia Esteban, Alejandro Hernández López y Carla Montero García"
+format: 
+  html:
+    toc: true
+    toc-location: left
+
+editor: visual
+---
+
+## Proyecto 4: 
+
+**Introdución**
+```{r}
+#| label: setup
+#| include: false #Preguntar a Modesto si dejamos el código visto o no
+
+# 1. Cargar todas las librerías necesarias para ejecutar el proyecto.
+# Instalar previamente los paquetes necesarios via consola (sólo 1 vez):
+# install.packages(c("dplyr","ggplot2","DT"))
+
+library(dplyr)  
+library(ggplot2)
+library(DT)
+
+```
