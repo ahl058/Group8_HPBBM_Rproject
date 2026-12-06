@@ -32,6 +32,7 @@ El principal reservorio energético del organismo es el tejido adiposo blanco, f
 Ante un balance energético positivo inducido por una dieta alta en grasas (**HFD**) en contraste con una dieta equilibrada (**CTRL**), este tejido remodela su arquitectura mediante dos mecanismos: la **hiperplasia** y la **hipertrofia adipocitaria**. En modelos murinos expuestos a HFD, la hipertrofia constituye la respuesta adaptativa más inmediata y predominante.
 
 En este contexto, nuestro objetivo es evauar de manera cuantitativa, mediante caracterización hitológica y análisis morfométrico, si el incremento ene l tamaño de los adipocitos responde de manera determinante al **tipo de dieta administrada** (HFD frente a CTRL), al **tiempo de exposición dietética** (4 semanas frente a 7 semanas) o si únicamente responde a crecimiento somático y maduración natural asociados al incremento de la edad de los animales.
+En este contexto, nuestro objetivo es evauar de manera cuantitativa, mediante caracterización hitológica y análisis morfométrico, si el incremento en el tamaño de los adipocitos responde de manera determinante al **tipo de dieta administrada** (HFD frente a CTRL), al **tiempo de exposición dietética** (4 semanas frente a 7 semanas) o si únicamente responde a crecimiento somático y maduración natural asociados al incremento de la edad de los animales.
 
 2.  **Carga y procesamiento de datos**
 

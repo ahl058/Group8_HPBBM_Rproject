@@ -1,0 +1,268 @@
+---
+title: "Group_8_proyect4"
+author: "Group 8: Alicia Esteban, Alejandro Hernández López y Carla Montero García"
+format: 
+  html:
+    toc: true
+    toc-location: left
+editor: visual
+---
+
+## Proyecto 4: Efecto de la polimerasa piPolB en el crecimiento de *E. coli*
+
+```{r}
+#| label: setup
+#| include: false #Preguntar a Modesto si dejamos el código visto o no
+
+# 1. Cargar todas las librerías necesarias para ejecutar el proyecto.
+paquetes <- c("dplyr", "ggplot2", "tidyr", "RColorBrewer", "minpack.lm")
+
+for (p in paquetes) {
+  if (!require(p, character.only = TRUE)) {
+    install.packages(p)
+    library(p, character.only = TRUE)
+  }
+}
+# Creamos un directorio para guardar las figuras. 
+dir.create("results", showWarnings = FALSE)
+
+```
+
+### **Background biológico**
+
+Las curvas de crecimiento son herramientas útiles que permiten entender las dinámicas de crecimiento de organismos o poblaciones en el tiempo. En el contexto de la microbiología, permiten visualizar la proliferación de microorganismos sujetos a diferentes condiciones.
+
+A continuación, estudiaremos el efecto de la ausencia de la polimerasa independiente de primer piPolB de *E. coli* en su crecimiento, así como la presencia de un plásmido inducible por arabinosa de esta misma polimerasa. Para ello, modelizaremos las curvas de crecimiento de tres cepas de *E. coli* (WT, 𝚫piPolB, 𝚫piPolB+piPolB), en ausencia y presenca de arabinosa. Con esto, sabremos si la ausencia de esta polimerasa tiene efectos en el crecimiento de *E. coli*.
+
+### **Procesamiento de los datos**
+
+En primer lugar, vamos a buscar los archivos en el directorio, y los vamos a ordenar por nombre para poder separar posteriormente las dos condiciones.
+
+```{r}
+(archivos <- sort(list.files("data", full.names = TRUE)))
+```
+
+Creamos una función que nos permite leer los archivos del directorio e insertarlas todas en un data frame con su número de archivo correspondiente:
+
+```{r}
+leer_archivos <- function(lista_archivos) {
+  tablas <- lapply(1:length(lista_archivos), function(i) {
+    df <- read.table(lista_archivos[i], sep = "\t", header = TRUE)
+    df$replica <- i
+    return(df)
+  })
+  bind_rows(tablas)
+}
+
+datos_todos <- leer_archivos(archivos)
+head(datos_todos)
+```
+
+A continuación, vamos a separar las condiciones según el número que les hemos asignado y posteriormente les añadiremos la condición que les corresponde.
+
+```{r}
+# Extraemos los índices únicos asignados. 
+(replicas_unicas <- unique(datos_todos$replica))
+
+# Separamos el data frame según los índices
+rep_sin_ara <- replicas_unicas[1:(length(replicas_unicas) / 2)]
+rep_con_ara <- replicas_unicas[((length(replicas_unicas) / 2 + 1)):length(replicas_unicas)]
+
+data_no_ara <- subset(datos_todos, replica %in% rep_sin_ara)
+data_no_ara$Condition <- "Without Arabinose"
+head(data_no_ara)
+
+data_Ara <- subset(datos_todos, replica %in% rep_con_ara)
+data_Ara$Condition <- "With Arabinose"
+head(data_Ara)
+
+# Unimos ambas condiciones en una sola tabla ya con Condition y replica bien asignadas
+gr_all_long <- bind_rows(data_no_ara, data_Ara)
+
+# Revisión de NA/duplicados y resumen con aggregate()
+print(sum(is.na(gr_all_long$OD600)))
+print(sum(duplicated(gr_all_long[, c("Condition", "Cepa", "replica", "Tiempo")])))
+```
+
+Podemos ver que existe un dato duplicado, así que vamos a hacer su media:
+
+```{r}
+# Hacemos la media de los datos duplicados
+gr_all_long <- aggregate(
+  OD600 ~ Condition + Cepa + replica + Tiempo,
+  data = gr_all_long,
+  FUN = mean
+)
+
+gr_all_long$Cepa <- factor(
+  gr_all_long$Cepa,
+  levels = c("WT", "ΔpiPolB", "ΔpiPolB+piPolB")
+)
+
+# Ordeno por condición, cepa, réplica y tiempo de menor a mayor
+gr_all_long <- gr_all_long %>%
+  arrange(Condition, Cepa, replica, Tiempo)
+```
+
+Convertimos en factor la variable "Cepa" para posteriormente realizar las gráficas y comparaciones estadísticas:
+
+```{r}
+gr_all_long$Cepa <- factor(
+  gr_all_long$Cepa,
+  levels = c("WT", "ΔpiPolB", "ΔpiPolB+piPolB")
+)
+```
+
+Ahora vamos a separar el data frame según las condiciones "sin arabinosa" y "con arabinosa". Primero, organizamos el data frame según condición, cepa, réplica y tiempo:
+
+```{r}
+ gr_all_long <- gr_all_long %>%
+  arrange(Condition, Cepa, replica, Tiempo)
+ gr_all_long$replica <- as.factor(gr_all_long$replica)
+```
+
+```{r}
+# Separamos en dos data frames
+gr_long     <- subset(gr_all_long, Condition == "Without Arabinose")
+gr_long_Ara <- subset(gr_all_long, Condition == "With Arabinose")
+
+# Reviso cuántas filas y réplicas hay por condición y cepa
+table(gr_all_long$Condition, gr_all_long$Cepa, gr_all_long$replica)
+```
+
+### **Visualización de los datos**
+
+Ahora realizaremos gráficos para observar los replicados por separado y visualizar la variabilidad entre las diferentes réplicas. Para ello, representaremos el gráfico de líneas y de puntos de cada replicado.
+
+```{r}
+lines_no_Ara <- ggplot(gr_long, aes(x = Tiempo, y=OD600, group = replica, col = replica))+
+  geom_point()+
+  geom_line()+
+  facet_wrap(.~Cepa)+
+  theme_bw()+
+  labs(title = 'Crecimiento de E. coli entre replicados sin arabinosa')
+ggsave("results/summary_without_arabinose.png", plot = lines_no_Ara, width = 8, height = 4.5)
+print(lines_no_Ara)
+
+lines_Ara <- ggplot(gr_long_Ara, aes(x = Tiempo, y=OD600, group = replica, col = replica))+
+  geom_point()+
+  geom_line()+
+  facet_wrap(.~Cepa)+
+  theme_bw()+
+  labs(title = 'Crecimiento de E. coli entre replicados con arabinosa')
+ggsave("results/summary_with_arabinose.png", plot = lines_Ara, width = 8, height = 4.5)
+print(lines_Ara)
+```
+
+### Modelización de los datos
+
+Una vez con los datos organizados, modelizaremos las curvas de crecimiento correspondientes a cada replicado, cada mutante y en las dos condiciones. Asimismo, compararemos dos modelos diferentes para ver cual se ajusta mejor a los datos.
+
+#### Modelo de Gompertz
+
+```{r}
+gompertz_fits <- gr_all_long %>%
+  group_by(Condition, Cepa, replica) %>%
+  summarise(
+    model = list({
+      # Cogemos los datos del subgrupo actual (una condición, una cepa y una réplica)
+      df_sub <- pick(Tiempo, OD600)
+      
+      # Calculamos los valores iniciales a partir de los datos para ayudar a la convergencia.
+      k_start   <- max(df_sub$OD600, na.rm = TRUE) * 1.05
+      mu_start  <- max(diff(df_sub$OD600) / diff(df_sub$Tiempo), na.rm = TRUE)
+      mu_start  <- ifelse(is.finite(mu_start) && mu_start > 0, mu_start, 0.2)
+      lam_start <- median(df_sub$Tiempo, na.rm = TRUE) * 0.4
+      
+      # Ajusta la ecuación de Gompertz mediante mínimos cuadrados no lineales (Levenberg-Marquardt)
+      nlsLM(
+        OD600 ~ K * exp(-exp((mu_max * exp(1) / K) * (lambda_lag - Tiempo) + 1)),
+        data = df_sub,
+        start = list(K = k_start, mu_max = mu_start, lambda_lag = lam_start),
+        lower = c(K = 0, mu_max = 0, lambda_lag = -Inf),
+        control = nls.lm.control(maxiter = 500)
+      )
+    }),
+    .groups = "drop"
+  ) %>%
+  mutate(
+    # Extraemos los parámetros estimados y dos métricas para evaluar el ajuste (AIC y RMSE)
+    K          = sapply(model, function(m) coef(m)[["K"]]),
+    mu_max     = sapply(model, function(m) coef(m)[["mu_max"]]),
+    lambda_lag = sapply(model, function(m) coef(m)[["lambda_lag"]]),
+    aic        = sapply(model, AIC),
+    rmse       = sapply(model, function(m) sqrt(mean(residuals(m)^2)))
+  )
+
+# Creamos una tabla limpia con los parámetros y métricas de ajuste de cada réplica.
+gompertz_params <- gompertz_fits %>%
+  select(Condition, Cepa, replica, K, mu_max, lambda_lag, aic, rmse)
+print(gompertz_params)
+```
+A continuación, generaremos 100 predicciones equiespaciadas a partir del modelo de Gompertz en el intervalo de tiempo en el que se agrupan los datos (0h - 8h). Esto es necesario para poder ver una curva suave.
+```{r}
+gompertz_preds <- gompertz_fits %>%
+  rowwise() %>%
+  mutate(
+    pred_df = list({
+      t_grid <- seq(min(gr_all_long$Tiempo), max(gr_all_long$Tiempo), length.out = 100)
+      data.frame(
+        Tiempo = t_grid,
+        OD600_pred = predict(model, newdata = data.frame(Tiempo = t_grid))
+      )
+    })
+  ) %>%
+  ungroup() %>%
+  select(Condition, Cepa, replica, pred_df) %>%
+  unnest(pred_df)
+```
+A continuación representaremos las curvas a partir del modelo creado, y también los puntos de los datos reales que nos permitirán ver cómo se ajusta el modelo. 
+```{r}
+p_gompertz_fit <- ggplot(gr_all_long, aes(x = Tiempo, y = OD600, color = replica)) +
+  geom_point(size = 1.8, alpha = 0.8) +
+  geom_line(data = gompertz_preds, aes(y = OD600_pred), linewidth = 0.8) +
+  facet_grid(Condition ~ Cepa) +
+  labs(
+    title = "Gompertz model fit across strains, conditions, and replicates",
+    x = "Time",
+    y = "OD600"
+  ) +
+  theme_bw()
+
+ggsave("results/gompertz_model_fit.png", plot = p_gompertz_fit, width = 9, height = 5.5)
+print(p_gompertz_fit)
+```
+Finalmente, calcularemos y representaremos los residuos del modelo. 
+/
+```{r}
+gompertz_resids <- gompertz_fits %>%
+  rowwise() %>%
+  mutate(
+    res_df = list(data.frame(
+      fitted = fitted(model),
+      resid  = residuals(model)
+    ))
+  ) %>%
+  ungroup() %>%
+  select(Condition, Cepa, replica, res_df) %>%
+  unnest(res_df)
+
+p_gompertz_resids <- ggplot(gompertz_resids, aes(x = fitted, y = resid)) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "red") +
+  geom_point(alpha = 0.7) +
+  facet_grid(Condition ~ Cepa) +
+  labs(
+    title = "Gompertz model residuals vs. fitted values",
+    x = "Fitted OD600",
+    y = "Residuals"
+  ) +
+  theme_bw()
+ggsave("results/gompertz_residuals.png", plot = p_gompertz_resids, width = 9, height = 5.5)
+print(p_gompertz_resids)
+```
+
+#### Modelo logístico
+A continuación, ajustaremos un modelo logístico con nlsLM() para tener otra alternativa sigmoidea frente a Gompertz. A diferencia de Gompertz (asimétrico), la curva logística es simétrica respecto a su punto de inflexión (xmid), donde alcanza la mitad de Asym.
+```{r}
+
+```
