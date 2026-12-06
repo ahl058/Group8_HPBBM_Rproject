@@ -178,7 +178,6 @@ gompertz_fits <- gr_all_long %>%
 # Creo una tabla limpia solo con los parámetros y métricas de ajuste de cada réplica
 gompertz_params <- gompertz_fits %>%
   select(Condition, Cepa, replica, K, mu_max, lambda_lag, aic, rmse)
-
 print(gompertz_params)
 
 # Genero predicciones en una rejilla fina de tiempos para dibujar curvas suaves del modelo

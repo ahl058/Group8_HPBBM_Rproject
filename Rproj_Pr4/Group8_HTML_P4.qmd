@@ -156,4 +156,113 @@ print(lines_Ara)
 
 ### Modelización de los datos
 
+Una vez con los datos organizados, modelizaremos las curvas de crecimiento correspondientes a cada replicado, cada mutante y en las dos condiciones. Asimismo, compararemos dos modelos diferentes para ver cual se ajusta mejor a los datos.
+
 #### Modelo de Gompertz
+
+```{r}
+gompertz_fits <- gr_all_long %>%
+  group_by(Condition, Cepa, replica) %>%
+  summarise(
+    model = list({
+      # Cogemos los datos del subgrupo actual (una condición, una cepa y una réplica)
+      df_sub <- pick(Tiempo, OD600)
+      
+      # Calculamos los valores iniciales a partir de los datos para ayudar a la convergencia.
+      k_start   <- max(df_sub$OD600, na.rm = TRUE) * 1.05
+      mu_start  <- max(diff(df_sub$OD600) / diff(df_sub$Tiempo), na.rm = TRUE)
+      mu_start  <- ifelse(is.finite(mu_start) && mu_start > 0, mu_start, 0.2)
+      lam_start <- median(df_sub$Tiempo, na.rm = TRUE) * 0.4
+      
+      # Ajusta la ecuación de Gompertz mediante mínimos cuadrados no lineales (Levenberg-Marquardt)
+      nlsLM(
+        OD600 ~ K * exp(-exp((mu_max * exp(1) / K) * (lambda_lag - Tiempo) + 1)),
+        data = df_sub,
+        start = list(K = k_start, mu_max = mu_start, lambda_lag = lam_start),
+        lower = c(K = 0, mu_max = 0, lambda_lag = -Inf),
+        control = nls.lm.control(maxiter = 500)
+      )
+    }),
+    .groups = "drop"
+  ) %>%
+  mutate(
+    # Extraemos los parámetros estimados y dos métricas para evaluar el ajuste (AIC y RMSE)
+    K          = sapply(model, function(m) coef(m)[["K"]]),
+    mu_max     = sapply(model, function(m) coef(m)[["mu_max"]]),
+    lambda_lag = sapply(model, function(m) coef(m)[["lambda_lag"]]),
+    aic        = sapply(model, AIC),
+    rmse       = sapply(model, function(m) sqrt(mean(residuals(m)^2)))
+  )
+
+# Creamos una tabla limpia con los parámetros y métricas de ajuste de cada réplica.
+gompertz_params <- gompertz_fits %>%
+  select(Condition, Cepa, replica, K, mu_max, lambda_lag, aic, rmse)
+print(gompertz_params)
+```
+A continuación, generaremos 100 predicciones equiespaciadas a partir del modelo de Gompertz en el intervalo de tiempo en el que se agrupan los datos (0h - 8h). Esto es necesario para poder ver una curva suave.
+```{r}
+gompertz_preds <- gompertz_fits %>%
+  rowwise() %>%
+  mutate(
+    pred_df = list({
+      t_grid <- seq(min(gr_all_long$Tiempo), max(gr_all_long$Tiempo), length.out = 100)
+      data.frame(
+        Tiempo = t_grid,
+        OD600_pred = predict(model, newdata = data.frame(Tiempo = t_grid))
+      )
+    })
+  ) %>%
+  ungroup() %>%
+  select(Condition, Cepa, replica, pred_df) %>%
+  unnest(pred_df)
+```
+A continuación representaremos las curvas a partir del modelo creado, y también los puntos de los datos reales que nos permitirán ver cómo se ajusta el modelo. 
+```{r}
+p_gompertz_fit <- ggplot(gr_all_long, aes(x = Tiempo, y = OD600, color = replica)) +
+  geom_point(size = 1.8, alpha = 0.8) +
+  geom_line(data = gompertz_preds, aes(y = OD600_pred), linewidth = 0.8) +
+  facet_grid(Condition ~ Cepa) +
+  labs(
+    title = "Gompertz model fit across strains, conditions, and replicates",
+    x = "Time",
+    y = "OD600"
+  ) +
+  theme_bw()
+
+ggsave("results/gompertz_model_fit.png", plot = p_gompertz_fit, width = 9, height = 5.5)
+print(p_gompertz_fit)
+```
+Finalmente, calcularemos y representaremos los residuos del modelo. 
+/
+```{r}
+gompertz_resids <- gompertz_fits %>%
+  rowwise() %>%
+  mutate(
+    res_df = list(data.frame(
+      fitted = fitted(model),
+      resid  = residuals(model)
+    ))
+  ) %>%
+  ungroup() %>%
+  select(Condition, Cepa, replica, res_df) %>%
+  unnest(res_df)
+
+p_gompertz_resids <- ggplot(gompertz_resids, aes(x = fitted, y = resid)) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "red") +
+  geom_point(alpha = 0.7) +
+  facet_grid(Condition ~ Cepa) +
+  labs(
+    title = "Gompertz model residuals vs. fitted values",
+    x = "Fitted OD600",
+    y = "Residuals"
+  ) +
+  theme_bw()
+ggsave("results/gompertz_residuals.png", plot = p_gompertz_resids, width = 9, height = 5.5)
+print(p_gompertz_resids)
+```
+
+#### Modelo logístico
+A continuación, ajustaremos un modelo logístico con nlsLM() para tener otra alternativa sigmoidea frente a Gompertz. A diferencia de Gompertz (asimétrico), la curva logística es simétrica respecto a su punto de inflexión (xmid), donde alcanza la mitad de Asym.
+```{r}
+
+```
