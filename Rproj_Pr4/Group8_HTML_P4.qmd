@@ -32,9 +32,19 @@ dir.create("results", showWarnings = FALSE)
 
 Las curvas de crecimiento son herramientas útiles que permiten entender las dinámicas de crecimiento de organismos o poblaciones en el tiempo. En el contexto de la microbiología, permiten visualizar la proliferación de microorganismos sujetos a diferentes condiciones.
 
-A continuación, estudiaremos el efecto de la ausencia de la polimerasa independiente de primer piPolB de *E. coli* en su crecimiento, así como la presencia de un plásmido inducible por arabinosa de esta misma polimerasa. Para ello, modelizaremos las curvas de crecimiento de tres cepas de *E. coli* (WT, 𝚫piPolB, 𝚫piPolB+piPolB), en ausencia y presenca de arabinosa. Con esto, sabremos si la ausencia de esta polimerasa tiene efectos en el crecimiento de *E. coli*.
+A continuación, estudiaremos el efecto de la ausencia de la polimerasa independiente de primer piPolB de *E. coli* en su crecimiento, así como la presencia de un plásmido inducible por arabinosa de esta misma polimerasa. Para ello, modelizaremos las curvas de crecimiento de tres cepas de *E. coli* (WT, 𝚫piPolB, 𝚫piPolB+piPolB), en ausencia y presencia de arabinosa. Con esto, sabremos si la ausencia de esta polimerasa tiene efectos en el crecimiento de *E. coli*.
 
 ### **Procesamiento de los datos**
+
+Los datos brutos proceden de 8 archivos de texto tabulados ubicados en el directorio 'data/'. Cada archivo corresponde a una réplica experimental y contiene tres variables principales:
+
+- Tiempo : tiempo de incubación en horas (de 0 a 8 h)
+
+<!-- -->
+
+- OD600: densidad óptica medida a 600 nm como estimador del crecimiento bacteriano
+
+Cepa: identificador de cada una de las tres cepas estudiadas (\`WT', \`ΔpiPolB' y \`ΔpiPolB+piPolB')
 
 En primer lugar, vamos a buscar los archivos en el directorio, y los vamos a ordenar por nombre para poder separar posteriormente las dos condiciones.
 
@@ -94,14 +104,6 @@ gr_all_long <- aggregate(
   FUN = mean
 )
 
-gr_all_long$Cepa <- factor(
-  gr_all_long$Cepa,
-  levels = c("WT", "ΔpiPolB", "ΔpiPolB+piPolB")
-)
-
-# Ordeno por condición, cepa, réplica y tiempo de menor a mayor
-gr_all_long <- gr_all_long %>%
-  arrange(Condition, Cepa, replica, Tiempo)
 ```
 
 Convertimos en factor la variable "Cepa" para posteriormente realizar las gráficas y comparaciones estadísticas:
@@ -237,7 +239,7 @@ ggsave("results/gompertz_model_fit.png", plot = p_gompertz_fit, width = 9, heigh
 print(p_gompertz_fit)
 ```
 
-Finalmente, calcularemos y representaremos los residuos del modelo. /
+Finalmente, calcularemos y representaremos los residuos del modelo.
 
 ```{r}
 gompertz_resids <- gompertz_fits %>%
@@ -400,7 +402,7 @@ print(model_comparison)
 
 Al compararlos, podemos observar que el modelo logístico obtiene valores medios más bajos tanto en AIC como en RMSE
 
-### Análisis de parámetros y comparaciones estadísticas 
+### Análisis de parámetros y comparaciones estadísticas
 
 Una vez seleccionado el modelo logístico como el que mejor describe nuestras curvas de crecimiento, analizaremos sus parámetros principales (Asym, xmid y scal) para evaluar el efecto de la ausencia de 'piPolB' y su rescate mediante inducción con arabinosa.
 
@@ -418,7 +420,7 @@ logistic_analysis <- logistic_params %>%
 print(logistic_analysis)
 ```
 
-2.   **Resumen estadístico por condición y cepa**
+2.  **Resumen estadístico por condición y cepa**
 
 Agrupamos los resultados por Condition y Cepa para obtener la media y la desviación estándar de Asym (crecimiento máximo), xmid (tiempo al punto medio) y doubling_time (tiempo de duplicación).
 
@@ -553,10 +555,41 @@ t.test(doubling_time ~ Condition, data = subset(logistic_analysis, Cepa == "Δpi
 t.test(doubling_time ~ Condition, data = subset(logistic_analysis, Cepa == "ΔpiPolB+piPolB"))
 ```
 
+6.  Comparación cuantitativa relativa entre grupos
+
+Calculamos las razones (*fold-change*) entre las medias de los parámetros principales para cuantificar cuántas veces aumenta o disminuye cada variable respecto a la cepa control o tras la inducción con arabinosa:
+
+```{r}
+# Razones de Asym, xmid y doubling_time respecto a WT en cada condición
+rel_comparison <- task4_summary %>%
+  group_by(Condition) %>%
+  mutate(
+    ratio_Asym_vs_WT = mean_Asym / mean_Asym[Cepa == "WT"],
+    ratio_xmid_vs_WT = mean_xmid / mean_xmid[Cepa == "WT"],
+    ratio_td_vs_WT   = mean_td   / mean_td[Cepa == "WT"]
+  ) %>%
+  ungroup()
+
+print(rel_comparison %>% select(Condition, Cepa, mean_Asym, ratio_Asym_vs_WT, mean_xmid, ratio_xmid_vs_WT, mean_td, ratio_td_vs_WT))
+
+# Efecto cuantitativo de la arabinosa dentro de cada cepa (Con / Sin arabinosa)
+ara_effect <- task4_summary %>%
+  select(Condition, Cepa, mean_Asym, mean_xmid, mean_td) %>%
+  pivot_wider(names_from = Condition, values_from = c(mean_Asym, mean_xmid, mean_td)) %>%
+  mutate(
+    fold_Asym_Ara = `mean_Asym_With Arabinose` / `mean_Asym_Without Arabinose`,
+    fold_td_Ara   = `mean_td_With Arabinose`   / `mean_td_Without Arabinose`
+  )
+
+print(ara_effect)
+```
+
 ### Conclusiones
 
-- **Efecto de la ausencia de piPolB:** la cepa 𝚫piPolB presenta un crecimiento máximo (Asym) significativamente menor que WT tanto sin arabinosa (2.46 vs 3.31, Tukey p=0.0000571) como con arabinosa (2.43 vs 3.21, Tukey p=0.0004928). Además, sin arabinosa tarda más en alcanzar el punto medio (xmid: 5.19 h vs. 4.50 h, Tukey p = 0.00478)
+1.  **¿Se ve afectado el crecimiento por la ausencia de piPolB?** Sí. Tras seleccionar el modelo logístico frente al de Gompertz por presentar un mejor ajuste global (AIC y RMSE menores), vemos que ΔpiPolB alcanza un crecimiento máximo (Asym) significativamente menor que WT tanto sin arabinosa (2,46 vs. 3,31, 0,74 veces el valor de WT; Tukey p = 0,0000571) como con arabinosa (2,43 vs. 3,21, 0,76 veces WT; Tukey p = 0,0004928). Además, sin arabinosa retrasa el tiempo al punto medio (xmid: 5,19 h vs. 4,50 h, 1,15 veces; Tukey p = 0,00478), lo que sugiere una progresión más lenta hacia la densidad máxima.
 
-- **Rescate del fenotipo con arabinosa:** en la cepa complementada ΔpiPolB+piPolB, la inducción con arabinosa incrementa significativamente Asym (3.07 vs. 2.50, t-test p = 0.01227), alcanzando niveles indistinguibles de WT (3.07 vs. 3.21, Tukey p = 0.562) y significativamente superiores a ΔpiPolB (Tukey p = 0.00190).
+2.  **¿Recupera la expresión de piPolB los niveles de crecimiento?** Sí. En la cepa complementada ΔpiPolB+piPolB, la inducción con arabinosa aumenta significativamente Asym de 2,50 a 3,07 (1,23 veces; t-test p = 0,01227), alcanzando niveles equivalentes a WT con arabinosa (3,07 vs. 3,21, 0,96 veces WT; Tukey p = 0,562) y superiores a ΔpiPolB (2,43; Tukey p = 0,00190). Esto indica que la expresión de piPolB rescata el fenotipo de crecimiento máximo.
 
-- **Control de arabinosa y tiempo de duplicación:** la arabinosa por sí sola no altera Asym en WT (p = 0.4668) ni en ΔpiPolB (p = 0.7675), y el tiempo de duplicación (doubling_time) no muestra diferencias significativas entre cepas ni condiciones (p \> 0.05 en todos los contrastes).
+3.  **¿Afecta por sí sola la arabinosa al crecimiento?** No. En las cepas sin plásmido complementario, la adición de arabinosa no cambia de forma significativa Asym ni en WT (3,21 vs. 3,31, 0,97 veces, p = 0,4668) ni en ΔpiPolB (2,43 vs. 2,46, 0,99 veces, p = 0,7675). Por tanto, el inductor por sí solo no altera el crecimiento y la recuperación en ΔpiPolB+piPolB es específica de piPolB.
+
+4.  **¿Cómo cambia cuantitativamente el doubling_time?** No muestra diferencias estadísticamente significativas entre cepas ni entre condiciones (ANOVA p \> 0,09; t-test p \> 0,43). Cuantitativamente, los valores medios se mantienen cercanos: sin arabinosa son 0,766 h (WT), 0,690 h (ΔpiPolB, 0,90 veces WT) y 0,676 h (ΔpiPolB+piPolB, 0,88 veces WT); con arabinosa son 0,756 h (WT), 0,661 h (ΔpiPolB, 0,87 veces WT) y 0,713 h (ΔpiPolB+piPolB, 0,94 veces WT). En conjunto, piPolB parece influir más en el rendimiento máximo (Asym) que en la velocidad de duplicación exponencial.
