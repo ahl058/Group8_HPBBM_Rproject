@@ -53,7 +53,7 @@ adip_data$weeks <- as.factor(adip_data$weeks)
 adip_data$image <- as.factor(adip_data$image)
 ```
 
-Tras hacer una revisión de los datos, se encontró una errata de etiquetado en los niveles de la variable **m.id**, que debe ser corregida. Se detectó que el grupo tratado con dieta alta en grasas durante 7 semanas aparece erróneamente etiquetado como HFD.0. Dado que el grupo de semana 0 sólo existe en el control basal (grupo 1), asumimos que es un error durante el etiquetado y lo corregimos. Además, generamos un nuevo dataframe en el que simplificamos los datos originales y nos quedamos únicamente con las columnas que nos interesan y que ya nos aportan toda la información necesaria.
+Tras hacer una revisión de los datos, se encontró una errata de etiquetado en los niveles de la variable **`m.id`**, que debe ser corregida. Se detectó que el grupo tratado con dieta alta en grasas durante 7 semanas aparece erróneamente etiquetado como HFD.0. Dado que el grupo de semana 0 sólo existe en el control basal (grupo 1), asumimos que es un error durante el etiquetado y lo corregimos. Además, generamos un nuevo dataframe en el que simplificamos los datos originales y nos quedamos únicamente con las columnas que nos interesan y que ya nos aportan toda la información necesaria.
 
 Posteriormente ordenamos los niveles de m.id alfabéticamente para mayor facilidad al trabajar con ellos.
 
@@ -76,7 +76,7 @@ levels(adip_clean$m.id) <- sort(levels(adip_clean$m.id))
 
     Debido a la estructura del experimento, las imágenes individuales no son consideradas réplicas biológicas independientes sino que son **pseudorreplicados**. Para evitar esto, en los análisis estadísticos posteriores, consideramos al **ratón** como la **unidad experimental**.
 
-    En primer lugar, calculamos el área total de lípidos, el número de gotas en cada imágen y el tamaño medio de gota lipídica, también por imagen ("**adip_per_img**"); así como el tamaño medio de los adipocitos por ratón ("**adip_per_mouse**") y por grupo experimental ("**adip_per_group**").
+    En primer lugar, calculamos el área total de lípidos, el número de gotas en cada imágen y el tamaño medio de gota lipídica, también por imagen ("**`adip_per_img`**"); así como el tamaño medio de los adipocitos por ratón ("**`adip_per_mouse`**") y por grupo experimental ("**`adip_per_group`**").
 
     Los resultados se muestran en las Tablas 1, 2 y 3.
 
@@ -145,6 +145,44 @@ levels(adip_clean$m.id) <- sort(levels(adip_clean$m.id))
 
     En los valores obtenidos en las tablas anteriores, se aprecia una tendencia clara entre el tamaño medio de las gotas lipídicas y su abundancia por imagen. En los ratones sometidos a dieta alta en grasas (`HFD.4` y `HFD.7`), el **área media** de los adipocitos **aumenta** considerablemente respecto a los grupos control, lo que va acompañado de una **disminución** en el **número de gotas** detectadas por campo visual (`num_drops`). Esto ocurre porque, al hipertrofiarse los adipocitos y ocupar una mayor superficie de la preparación histológica, caben menos células dentro de un mismo campo de visión. En conjunto, estas métricas sugieren que la dieta alta en grasas induce una expansión del tejido adiposo mediada principalmente por el aumento de tamaño de los adipocitos existentes (hipertrofia) más que por un incremento en su número.
 
-    3.2
+    3.2 **Task 3: Contrastes de hipótesis: evolución de los controles y efecto de la dieta.**
+
+    Primero, evaluamos mediante un test **ANOVA** si existen diferencias significativas entre el grupo control basal (`CTRL.0`) y los controles de las semanas 4 y 7 (`CTRL.4` y `CTRL.7`). Para ello, definimos una función que ejecuta automáticamente un test post-hoc de Tukey en caso de que el p-valor del ANOVA sea significativo ($\alpha$= 0.05). Este segundo test nos devolverá un p-valor ajustado para cada pareja de grupos, permitiéndonos determinar cuál es el grupo que difiere de los otros dos.
+
+    ```{r}
+
+    #| label: task3-ANOVA-controles
+
+    # Función para ejecutar el ANOVA y aplicar post-hoc sólo si p < 0.05.
+    anova_cond <- function(variables_anova, datos, alpha = 0.05) {
+      modelo_est <- aov(variables_anova, data = datos)
+      resumen <- summary(modelo_est)[[1]]
+      F_val <- resumen[["F value"]][1]
+      p_val <- resumen[["Pr(>F)"]][1]
+      
+      resultado_tabla <- data.frame(
+        Estadístico_F = round(F_val, 4),
+        p_valor = round(p_val, 4),
+        Significativo = ifelse(p_val < alpha, "Sí (se ejecuta Tukey)", "No (p >= 0.05)")
+      )
+      
+      print(resultado_tabla, row.names = FALSE)
+      
+      if (p_val < alpha) {
+        return(TukeyHSD(modelo_est))
+      }
+    }
+
+    anova_cond(
+      variables_anova = mean_mouse ~ m.id,
+      datos = filter(adip_per_mouse, m.id %in% c("CTRL.0", "CTRL.4", "CTRL.7"))
+    )
+    ```
+
+    El análisis de la varianza (ANOVA) realizado entre los grupos control (`CTRL.0`, `CTRL.4` y `CTRL.7`) devuelve un estadístico F con un p-valor maypr a 0,05 , por lo que no se rechaza la hipótesis nula de igualdad de medias y no se aplica el test post-hoc de Tukey.
+
+    Biológicamente, este resultado indica que el tamaño medio de los adipocitos permanece estable durante las 7 semanas del experimento bajo una dieta estándar, descartando que el envejecimiento o el tiempo de duración del experimento por sí solos puedan inducir hipertrofia adipocitaria. De este modo, queda confirmado que los grupos control constituyen una línea base fiable para comprobar y estudiar el efecto real de la dieta alta en grasas (HFD).
+
+    A continuación, pasamos a reañizar
 
     3.4
