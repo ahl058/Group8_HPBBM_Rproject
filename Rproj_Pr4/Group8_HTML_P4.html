@@ -128,7 +128,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li><strong>Background biológico</strong></li>
 </ol>
 <p>Las curvas de crecimiento son herramientas útiles que permiten entender las dinámicas de crecimiento de organismos o poblaciones en el tiempo. En el contexto de la microbiología, permiten visualizar la proliferación de microorganismos sujetos a diferentes condiciones.</p>
-<p>A continuación, estudiaremos el efecto de la aunsencia polimerasa independiente de primer piPolB de <em>E. coli</em> en su crecimiento, así como la presencia de un plásmido inducible por arabinosa de esta misma polimerasa. Para ello, modelizareoms las curvas de crecimiento de tres cepas de <em>E. coli</em> (WT, 𝚫piPolB, 𝚫piPolB+piPolB), en ausencia y presenca de arabinosa. Con esto, sabremos si la ausencia de esta polimerasa tiene efectos en el crecimiento de <em>E. coli</em>.</p>
+<p>A continuación, estudiaremos el efecto de la ausencia de la polimerasa independiente de primer piPolB de <em>E. coli</em> en su crecimiento, así como la presencia de un plásmido inducible por arabinosa de esta misma polimerasa. Para ello, modelizaremos las curvas de crecimiento de tres cepas de <em>E. coli</em> (WT, 𝚫piPolB, 𝚫piPolB+piPolB), en ausencia y presenca de arabinosa. Con esto, sabremos si la ausencia de esta polimerasa tiene efectos en el crecimiento de <em>E. coli</em>.</p>
 <ol start="2" type="1">
 <li><strong>Procesamiento de los datos</strong></li>
 </ol>
@@ -241,16 +241,16 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>Ahora vamos a separar el data frame según las condiciones “sin arabinosa” y “con arabinosa”. Primero, organizamos el data frame según condición, cepa, réplica y tiempo:</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a> gr_all_long <span class="ot">&lt;-</span> gr_all_long <span class="sc">%&gt;%</span></span>
-<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(Condition, Cepa, replica, Tiempo)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(Condition, Cepa, replica, Tiempo)</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a> gr_all_long<span class="sc">$</span>replica <span class="ot">&lt;-</span> <span class="fu">as.factor</span>(gr_all_long<span class="sc">$</span>replica)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Separamos en dos data frames</span></span>
 <span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>gr_long     <span class="ot">&lt;-</span> <span class="fu">subset</span>(gr_all_long, Condition <span class="sc">==</span> <span class="st">"Without Arabinose"</span>)</span>
 <span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>gr_long_Ara <span class="ot">&lt;-</span> <span class="fu">subset</span>(gr_all_long, Condition <span class="sc">==</span> <span class="st">"With Arabinose"</span>)</span>
-<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>gr_long<span class="sc">$</span>replica <span class="ot">&lt;-</span> <span class="fu">factor</span>(gr_long<span class="sc">$</span>replica)</span>
-<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>gr_long_Ara<span class="sc">$</span>replica <span class="ot">&lt;-</span> <span class="fu">factor</span>(gr_long_Ara<span class="sc">$</span>replica)</span>
-<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Reviso cuántas filas y réplicas hay por condición y cepa</span></span>
-<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(gr_all_long<span class="sc">$</span>Condition, gr_all_long<span class="sc">$</span>Cepa, gr_all_long<span class="sc">$</span>replica)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Reviso cuántas filas y réplicas hay por condición y cepa</span></span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(gr_all_long<span class="sc">$</span>Condition, gr_all_long<span class="sc">$</span>Cepa, gr_all_long<span class="sc">$</span>replica)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>, ,  = 1
 

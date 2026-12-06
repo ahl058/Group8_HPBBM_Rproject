@@ -28,13 +28,13 @@ dir.create("results", showWarnings = FALSE)
 
 ```
 
-1.  **Background biológico**
+### **Background biológico**
 
 Las curvas de crecimiento son herramientas útiles que permiten entender las dinámicas de crecimiento de organismos o poblaciones en el tiempo. En el contexto de la microbiología, permiten visualizar la proliferación de microorganismos sujetos a diferentes condiciones.
 
-A continuación, estudiaremos el efecto de la aunsencia polimerasa independiente de primer piPolB de *E. coli* en su crecimiento, así como la presencia de un plásmido inducible por arabinosa de esta misma polimerasa. Para ello, modelizareoms las curvas de crecimiento de tres cepas de *E. coli* (WT, 𝚫piPolB, 𝚫piPolB+piPolB), en ausencia y presenca de arabinosa. Con esto, sabremos si la ausencia de esta polimerasa tiene efectos en el crecimiento de *E. coli*.
+A continuación, estudiaremos el efecto de la ausencia de la polimerasa independiente de primer piPolB de *E. coli* en su crecimiento, así como la presencia de un plásmido inducible por arabinosa de esta misma polimerasa. Para ello, modelizaremos las curvas de crecimiento de tres cepas de *E. coli* (WT, 𝚫piPolB, 𝚫piPolB+piPolB), en ausencia y presenca de arabinosa. Con esto, sabremos si la ausencia de esta polimerasa tiene efectos en el crecimiento de *E. coli*.
 
-2.  **Procesamiento de los datos**
+### **Procesamiento de los datos**
 
 En primer lugar, vamos a buscar los archivos en el directorio, y los vamos a ordenar por nombre para poder separar posteriormente las dos condiciones.
 
@@ -118,19 +118,19 @@ Ahora vamos a separar el data frame según las condiciones "sin arabinosa" y "co
 ```{r}
  gr_all_long <- gr_all_long %>%
   arrange(Condition, Cepa, replica, Tiempo)
+ gr_all_long$replica <- as.factor(gr_all_long$replica)
 ```
 
 ```{r}
 # Separamos en dos data frames
 gr_long     <- subset(gr_all_long, Condition == "Without Arabinose")
 gr_long_Ara <- subset(gr_all_long, Condition == "With Arabinose")
-gr_long$replica <- factor(gr_long$replica)
-gr_long_Ara$replica <- factor(gr_long_Ara$replica)
+
 # Reviso cuántas filas y réplicas hay por condición y cepa
 table(gr_all_long$Condition, gr_all_long$Cepa, gr_all_long$replica)
 ```
 
-3.  **Visualización de los datos**
+### **Visualización de los datos**
 
 Ahora realizaremos gráficos para observar los replicados por separado.
 

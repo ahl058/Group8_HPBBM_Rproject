@@ -66,20 +66,18 @@ gr_all_long$Cepa <- factor(
 # Ordeno por condición, cepa, réplica y tiempo de menor a mayor
 gr_all_long <- gr_all_long %>%
   arrange(Condition, Cepa, replica, Tiempo)
-
+gr_all_long$replica <- as.factor(gr_all_long$replica)
 # Separamos en dos tablas para los gráficos
 gr_long     <- subset(gr_all_long, Condition == "Without Arabinose")
 gr_long_Ara <- subset(gr_all_long, Condition == "With Arabinose")
-gr_long$replica <- factor(gr_long$replica)
-gr_long_Ara$replica <- factor(gr_long_Ara$replica)
+
 # Reviso cuántas filas y réplicas hay por condición y cepa
 table(gr_all_long$Condition, gr_all_long$Cepa, gr_all_long$replica)
 
 #===TASK2: Data visualization===
 
-# The following column plot represent all the replicates, all in one plot (the first)
-# and separately. Also in the separate ones there are represented the points. Maybe
-# it'll help to identificate the outliers. 
+# No sé si esto es necesario para los modelos pero si no los podríamos quitar porque para los gráficos dijo modesto
+# que no había que representar la media de los datos.
 gr_curves <- gr_long %>%
   group_by(Cepa, Tiempo) %>%
   summarise(
@@ -101,102 +99,20 @@ gr_curves_Ara <- gr_long_Ara %>%
 lines_no_Ara <- ggplot(gr_long, aes(x = Tiempo, y=OD600, group = replica, col = replica))+
   geom_point()+
   geom_line()+
-  facet_wrap(.~Cepa)
+  facet_wrap(.~Cepa)+
+  theme_bw()+
+  labs(title = 'Crecimiento de E. coli entre replicados sin arabinosa')
 print(lines_no_Ara)
+ggsave("results/summary_without_arabinose.png", plot = lines_no_Ara, width = 8, height = 4.5)
 
-p_sin_ara <- ggplot(gr_long, aes(x=Tiempo, y=OD600, fill = replica))+
-  geom_col()+
-  facet_wrap(.~Cepa)
-print(p_sin_ara)
-ggsave("results/growth_curves_without_arabinose.png", plot = p_sin_ara, width = 8, height = 4.5)
-
-p_wt_sin_ara <- ggplot(subset(gr_long, Cepa == 'WT'),  aes(x=Tiempo, y=OD600, fill = replica))+
-  geom_col(position = 'dodge', width = 0.4)+
-  geom_point(size = 2, aes(alpha = 0.7))+
-   facet_wrap(.~Cepa)
-print(p_wt_sin_ara)
-ggsave("results/curves_WT_without_arabinose.png", plot = p_wt_sin_ara, width = 6, height = 4)
-
-p_mut_sin_ara <- ggplot(subset(gr_long, Cepa == 'ΔpiPolB'),  aes(x=Tiempo, y=OD600, fill = replica))+
-  geom_col(position = 'dodge', width = 0.4)+
-  geom_point(size = 2, aes(alpha = 0.7))+
-   facet_wrap(.~Cepa)
-print(p_mut_sin_ara)
-ggsave("results/curves_mut_without_arabinose.png", plot = p_mut_sin_ara, width = 6, height = 4)
-
-
-p_comp_sin_ara <- ggplot(subset(gr_long, Cepa == 'ΔpiPolB+piPolB'),  aes(x=Tiempo, y=OD600, fill = replica))+
-  geom_col(position = 'dodge', width = 0.4)+
-  geom_point(size = 2, aes(alpha = 0.7))+
-   facet_wrap(.~Cepa)
-print(p_comp_sin_ara)
-ggsave("results/curves_comp_without_arabinose.png", plot = p_comp_sin_ara, width = 6, height = 4)
-
-
-# This plot it to see the groth tendency with the error bar represented. 
-p_sum_sin_ara <- ggplot(gr_curves, aes(x=Tiempo, y=OD600_mean, color = Cepa))+
-  geom_line()+
+lines_Ara <- ggplot(gr_long_Ara, aes(x = Tiempo, y=OD600, group = replica, col = replica))+
   geom_point()+
-  geom_errorbar(aes(ymin = OD600_mean - OD600_sd, 
-                ymax = OD600_mean + OD600_sd))+
-  facet_wrap(~Cepa)+
-  labs(title = 'E. coli growth over time between mutants and WT (WITHOUT ARABINOSE)', 
-        y = 'OD600 mean', x = 'Time')+
-  scale_color_manual(values = c('WT' = "#E5989B", 
-                                'ΔpiPolB+piPolB' = "#acf170",
-                                'ΔpiPolB' = "#4ce7ec"))+
-  theme_bw()
-print(p_sum_sin_ara)
-ggsave("results/summary_without_arabinose.png", plot = p_sum_sin_ara, width = 8, height = 4.5)
-
-
-# --- CON ARABINOSA ---  
-#Now we have to plot the Arabinose data. First of all, we have to adapt our data to a "long" dataframe useful in ggplot.
-
-p_con_ara <- ggplot(gr_long_Ara, aes(x=Tiempo, y=OD600, fill = replica))+
-  geom_col()+
-  facet_wrap(.~Cepa)
-print(p_con_ara)
-ggsave("results/growth_curves_with_arabinose.png", plot = p_con_ara, width = 8, height = 4.5)
-
-#Now plot individually each phenotype and its replicates:
-
-p_wt_con_ara <- ggplot(subset(gr_long_Ara, Cepa == 'WT'),  aes(x=Tiempo, y=OD600, fill = replica))+
-  geom_col(position = 'dodge', width = 0.4)+
-  geom_point(size = 2, aes(alpha = 0.7))+
-  facet_wrap(.~Cepa)
-print(p_wt_con_ara)
-ggsave("results/curves_WT_with_arabinose.png", plot = p_wt_con_ara, width = 6, height = 4)
-
-p_mut_con_ara <- ggplot(subset(gr_long_Ara, Cepa == 'ΔpiPolB'),  aes(x=Tiempo, y=OD600, fill = replica))+
-  geom_col(position = 'dodge', width = 0.4)+
-  geom_point(size = 2, aes(alpha = 0.7))+
-  facet_wrap(.~Cepa)
-print(p_mut_con_ara)
-ggsave("results/curves_mut_with_arabinose.png", plot = p_mut_con_ara, width = 6, height = 4)
-
-p_comp_con_ara <- ggplot(subset(gr_long_Ara, Cepa == 'ΔpiPolB+piPolB'),  aes(x=Tiempo, y=OD600, fill = replica))+
-  geom_col(position = 'dodge', width = 0.4)+
-  geom_point(size = 2, aes(alpha = 0.7))+
-  facet_wrap(.~Cepa)
-print(p_comp_con_ara)
-ggsave("results/curves_comp_with_arabinose.png", plot = p_comp_con_ara, width = 6, height = 4)
-
-#Now the last plot
-p_sum_con_ara <- ggplot(gr_curves_Ara, aes(x=Tiempo, y=OD600_mean, color = Cepa))+
   geom_line()+
-  geom_point()+
-  geom_errorbar(aes(ymin = OD600_mean - OD600_sd, 
-                    ymax = OD600_mean + OD600_sd))+
-  facet_wrap(~Cepa)+
-  labs(title = 'E. coli growth over time between mutants and WT (WITH ARABINOSE)', 
-       y = 'OD600 mean', x = 'Time')+
-  scale_color_manual(values = c('WT' = "#E5989B", 
-                                'ΔpiPolB+piPolB' = "#acf170",
-                                'ΔpiPolB' = "#4ce7ec"))+
-  theme_bw()
-print(p_sum_con_ara)
-ggsave("results/summary_with_arabinose.png", plot = p_sum_con_ara, width = 8, height = 4.5)
+  facet_wrap(.~Cepa)+
+  theme_bw()+
+  labs(title = 'Crecimiento de E. coli entre replicados con arabinosa')
+print(lines_Ara)
+ggsave("results/summary_with_arabinose.png", plot = lines_Ara, width = 8, height = 4.5)
 
 # --- COMPARACIÓN DE AMBAS CONDICIONES ---
 #First, create the data frame ggplot function needs as argument:
