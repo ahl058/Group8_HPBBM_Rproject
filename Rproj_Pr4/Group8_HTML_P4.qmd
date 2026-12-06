@@ -132,7 +132,7 @@ table(gr_all_long$Condition, gr_all_long$Cepa, gr_all_long$replica)
 
 ### **Visualización de los datos**
 
-Ahora realizaremos gráficos para observar los replicados por separado.
+Ahora realizaremos gráficos para observar los replicados por separado y visualizar la variabilidad entre las diferentes réplicas. Para ello, representaremos el gráfico de líneas y de puntos de cada replicado.
 
 ```{r}
 lines_no_Ara <- ggplot(gr_long, aes(x = Tiempo, y=OD600, group = replica, col = replica))+
@@ -153,3 +153,7 @@ lines_Ara <- ggplot(gr_long_Ara, aes(x = Tiempo, y=OD600, group = replica, col =
 ggsave("results/summary_with_arabinose.png", plot = lines_Ara, width = 8, height = 4.5)
 print(lines_Ara)
 ```
+
+### Modelización de los datos
+
+#### Modelo de Gompertz
