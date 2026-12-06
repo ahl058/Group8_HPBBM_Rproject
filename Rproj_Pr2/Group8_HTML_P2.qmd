@@ -153,7 +153,7 @@ levels(adip_clean$m.id) <- sort(levels(adip_clean$m.id))
 
     #| label: task3-ANOVA-controles
 
-    # Función para ejecutar el ANOVA y aplicar post-hoc sólo si p < 0.05.
+    # Función para ejecutar el ANOVA y aplicar post-hoc sólo si p < 0.05 (Task 3a).
     anova_cond <- function(variables_anova, datos, alpha = 0.05) {
       modelo_est <- aov(variables_anova, data = datos)
       resumen <- summary(modelo_est)[[1]]
@@ -183,6 +183,81 @@ levels(adip_clean$m.id) <- sort(levels(adip_clean$m.id))
 
     Biológicamente, este resultado indica que el tamaño medio de los adipocitos permanece estable durante las 7 semanas del experimento bajo una dieta estándar, descartando que el envejecimiento o el tiempo de duración del experimento por sí solos puedan inducir hipertrofia adipocitaria. De este modo, queda confirmado que los grupos control constituyen una línea base fiable para comprobar y estudiar el efecto real de la dieta alta en grasas (HFD).
 
-    A continuación, pasamos a reañizar
+    A continuación, comparamos los grupos sometidos a dieta alta en grasas frente a sus respectivos controles en las semanas 4 y 7 (`HFD.4` vs. `CTRL.4` y `HFD.7` vs. `CTRL.7`) mediante el test no paramétrico de **Wilcoxon-Mann-Whitney**, aplicando posteriormente una corrección de **Benjamini-Hochberg** (ajuste por FDR) para controlar el error por comparaciones múltiples:
 
-    3.4
+    ```{r}
+
+    #| label: task3-Wilcoxon
+
+    #Comparaciones no paramétricas 2 a 2:
+    wilcox_sem4 <- wilcox.test(mean_mouse ~ m.id, data = subset(adip_per_mouse, m.id == "CTRL.4" | m.id == "HFD.4"))
+    wilcox_sem7 <- wilcox.test(mean_mouse ~ m.id, data = subset(adip_per_mouse, m.id == "CTRL.7" | m.id == "HFD.7"))
+
+    # Corrección de p-valores por múltiples comparaciones
+    p_vals <- c(Semana_4 = wilcox_sem4$p.value, Semana_7 = wilcox_sem7$p.value)
+    p_ajustados <- p.adjust(p_vals, method = "BH")
+
+    # Tabla resumen interactiva (DT)
+    tabla_wilcox <- data.frame(
+      Comparación = c("CTRL.4 vs HFD.4", "CTRL.7 vs HFD.7"),
+      Estadístico_Wilcox = c(wilcox_sem4$statistic, wilcox_sem7$statistic),
+      p_valor = signif(p_vals, digits = 4),
+      p_valor_ajustado = signif(p_ajustados, digits = 4)
+    )
+
+    datatable(
+      tabla_wilcox, 
+      rownames = FALSE,
+      options = list(dom = 't'), 
+      caption = "Tabla 4: Resultados del test de Wilcoxon con corrección por FDR"
+      )
+    ```
+
+    Los contrastes no paramétricos de Wilcoxon-Mann-Whitney muestran diferencias altamente significativas entre los animales sometidos a dieta alta en grasas y sus respectivos controles tanto a las 4 semanas (`HFD.4` vs `CTRL.4`) como a las 7 semanas (`HFD.7` vs `CTRL.7`), manteniéndose ambos p-valores ajustados muy por debajo del umbral de significanción ($\alpha$ = 0.05). Estos resultados confirman estadísticamente que la exposición a una dieta rica en grasas induce una marcada hipertrofia adipocitaria ya desde la cuarta semana de tratamiento, efecto que persiste y se consolida a la séptima semana.
+
+    3.3 **Task 4: Test de permutación**
+
+    Con el fin de terminar de confirmar que las diferencias encontradas entre los grupos HFD y sus controles (CRTL) son realmente significativas y no han ocurrido por azar, realizamos un test de permutaciones con 1000 iteraciones mezclando aleatoriamente las etiquetas de tratamiento en las semas 4 y 7.
+
+    ```{r}
+
+    #| label: task4-Permutaciones
+
+    set.seed(100) # Garantizar la reproducibilidad de las permutaciones
+
+    test_permutaciones <- function(datos, grupo_ctrl, grupo_hfd, n_iter = 1000, titulo = "") {
+      datos_2 <- subset(datos, m.id == grupo_ctrl | m.id == grupo_hfd)
+      
+      # Diferencia real observada entre medias (HFD - CTRL).
+      dif_obs <- mean(datos_2$mean_mouse[datos_2$m.id == grupo_hfd]) - 
+        mean(datos_2$mean_mouse[datos_2$m.id == grupo_ctrl])
+      
+      # Simulación de la distribución nula mediante 1000 permutaciones.
+      dif_perm <- replicate(n_iter, {
+        etiquetas_mezcladas <- sample(datos_2$m.id)
+        mean(datos_2$mean_mouse[etiquetas_mezcladas == grupo_hfd]) - 
+          mean(datos_2$mean_mouse[etiquetas_mezcladas == grupo_ctrl])
+      })
+      
+      # Cálculo del p-valor empírico para demostrar significación estadística.
+      pvalor_empirico <- (sum(abs(dif_perm) >= abs(dif_obs)) + 1) / (n_iter + 1)
+      
+      # Gráfico de la distribución nula frente al valor observado
+      gráfico <- ggplot(data.frame(dif = dif_perm), aes(x = dif)) +
+        geom_histogram(bins = 50, fill = "#4E79A7", color = "white", alpha = 0.85) +
+        geom_vline(xintercept = dif_obs, color = "#E15759", linetype = "dashed", linewidth = 1.1) +
+        annotate("text", x = dif_obs, y = Inf, 
+                 label = sprintf("Observado = %.1f\np = %.4f", dif_obs, pvalor_empirico),
+                 vjust = 2, hjust = 1.1, color = "#E15759", fontface = "bold") +
+        labs(title = titulo,
+             subtitle = paste("Distribución nula tras", n_iter, "permutaciones"),
+             x = paste("Diferencia de medias (", grupo_hfd, "-", grupo_ctrl, ")"),
+             y = "Frecuencia") +
+        theme_minimal()
+      
+      return(gráfico)
+    }
+
+    test_permutaciones(adip_per_mouse, "CTRL.4", "HFD.4", 1000, "Permutaciones: Semana 4 (CTRL.4 vs HFD.4)")
+    test_permutaciones(adip_per_mouse, "CTRL.7", "HFD.7", 1000, "Permutaciones: Semana 7 (CTRL.7 vs HFD.7)")
+    ```
