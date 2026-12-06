@@ -33,21 +33,118 @@ Ante un balance energético positivo inducido por una dieta alta en grasas (**HF
 
 En este contexto, nuestro objetivo es evauar de manera cuantitativa, mediante caracterización hitológica y análisis morfométrico, si el incremento ene l tamaño de los adipocitos responde de manera determinante al **tipo de dieta administrada** (HFD frente a CTRL), al **tiempo de exposición dietética** (4 semanas frente a 7 semanas) o si únicamente responde a crecimiento somático y maduración natural asociados al incremento de la edad de los animales.
 
-1.  **Cargar datos**
+2.  **Carga y procesamiento de datos**
 
-Running Code
+Para llevar a cabo el estudio, se dividieron 50 ratones en 5 grupos de 10; grupo 1 (control día 0), grupo 2 (HFD durante 4 semanas), grupo 3 (HFD durante 7 semanas), grupo 4 (CTRL 4 semanas) y grupo 5 (CTRL 7 semanas).
 
-When you click the **Render** button a document will be generated that includes both content and the output of embedded code. You can embed code like this:
+A continuación, se tomaron 5 imágenes histológicas del tejido adiposo de **cada ratón** y se hicieron mediciones individuales de área de gota lipídica. Estas mediciones están expresadas en píxeles cuadrados (pixel$^2$).
 
-```{r}
-1 + 1
-```
-
-You can add options to executable code like this
+Seguidamente, se importan los datos, y convertimos a factor las etiquetas de los mismos para que no sean interpretadas como variables numéricas:
 
 ```{r}
-#| echo: false
-2 * 2
+
+#Importar tabla separada por tabuladores.
+adip_data <- read.table('data/adipodatav8.tsv',sep='\t',stringsAsFactors = TRUE, header=TRUE)
+str(adip_data)
+
+#Convertir los identificadores numéricos en variables categóricas.
+adip_data$mouse <- as.factor(adip_data$mouse)
+adip_data$weeks <- as.factor(adip_data$weeks)
+adip_data$image <- as.factor(adip_data$image)
 ```
 
-The `echo: false` option disables the printing of code (only output is displayed).
+Tras hacer una revisión de los datos, se encontró una errata de etiquetado en los niveles de la variable **m.id**, que debe ser corregida. Se detectó que el grupo tratado con dieta alta en grasas durante 7 semanas aparece erróneamente etiquetado como HFD.0. Dado que el grupo de semana 0 sólo existe en el control basal (grupo 1), asumimos que es un error durante el etiquetado y lo corregimos. Además, generamos un nuevo dataframe en el que simplificamos los datos originales y nos quedamos únicamente con las columnas que nos interesan y que ya nos aportan toda la información necesaria.
+
+Posteriormente ordenamos los niveles de m.id alfabéticamente para mayor facilidad al trabajar con ellos.
+
+```{r}
+
+#Generación del nuevo dataframe.
+adip_clean <- data.frame('m.id'=adip_data$m.id,'mouse'=adip_data$mouse,'image'=adip_data$image,'pixel2'=adip_data$pixel2)
+
+#Corrección del error.
+levels(adip_clean$m.id)[levels(adip_clean$m.id) == 'HFD.0'] <- 'HFD.7'
+
+#Orden alfabético de los niveles.
+levels(adip_clean$m.id) <- sort(levels(adip_clean$m.id)) 
+
+```
+
+3.  **Resultados**
+
+    3.1 **Tasks 1 y 2: Agregación jerárquica por imágen, ratón y grupo**
+
+    Debido a la estructura del experimento, las imágenes individuales no son consideradas réplicas biológicas independientes sino que son **pseudorreplicados**. Para evitar esto, en los análisis estadísticos posteriores, consideramos al **ratón** como la **unidad experimental**.
+
+    En primer lugar, calculamos el área total de lípidos, el número de gotas en cada imágen y el tamaño medio de gota lipídica, también por imagen ("**adip_per_img**"); así como el tamaño medio de los adipocitos por ratón ("**adip_per_mouse**") y por grupo experimental ("**adip_per_group**").
+
+    Los resultados se muestran en las Tablas 1, 2 y 3.
+
+    ```{r}
+
+    #| label: Agregacion-jerarquica-Tasks1-2
+
+    #Área total, número de gotas y tamaño medio por imagen (Tasks 1 y 2a)
+    adip_per_img <- adip_clean %>%
+      group_by(m.id, mouse, image) %>%  
+      summarise(
+        total_img = sum(pixel2), 
+        num_drops=n(), 
+        mean_img = mean(pixel2), 
+        .groups = 'drop'
+        ) %>%
+      as.data.frame()
+
+    #Tamaño medio por ratón, nuestra unidad experimental (Task 2b)
+    adip_per_mouse <- adip_clean %>%
+      group_by(m.id, mouse) %>%
+      summarise(
+        mean_mouse = mean(pixel2), 
+        .groups = 'drop'
+        ) %>%
+      as.data.frame()
+
+    #Tamaño medio por grupo experimental (Task 2c)
+    adip_per_group <- adip_clean %>%
+      group_by(m.id)%>%
+      summarise(
+        mean_group = mean(pixel2), 
+        .groups='drop'
+        )%>%
+      as.data.frame()
+
+    #Generación tablas interactivas (DT):
+
+      #Tabla por imagen con opción de paginación para no saturar con la longitud de filas y con buscador para facilitar el encontrar datos.
+    datatable(
+      adip_per_img, 
+      caption = "Tabla 1: Resumen del tamaño medio de adipocitos (pixel²) por imagen",
+      rownames = FALSE,
+      options = list(pageLength = 10, scrollX = TRUE)
+      ) %>%
+      formatRound(columns = c("total_img", "mean_img"), digits = 2)
+
+      #Tabla por ratón (50 filas) paginación y buscador.
+    datatable(
+      adip_per_mouse,
+      caption = "Tabla 2: Resumen del tamaño medio de adipocitos (pixel²) por ratón",
+      rownames = FALSE,
+      options = list(pageLength = 10)
+    ) %>%
+      formatRound(columns = "mean_mouse", digits = 2)
+
+      # Tabla por grupo (5 filas): compacta, sin buscador ni paginación.
+    datatable(
+      adip_per_group,
+      caption = "Tabla 3: Resumen del tamaño medio de adipocitos (pixel²) por grupo experimental",
+      rownames = FALSE,
+      options = list(dom = 't')
+    ) %>%
+      formatRound(columns = "mean_group", digits = 2)
+    ```
+
+    En los valores obtenidos en las tablas anteriores, se aprecia una tendencia clara entre el tamaño medio de las gotas lipídicas y su abundancia por imagen. En los ratones sometidos a dieta alta en grasas (`HFD.4` y `HFD.7`), el **área media** de los adipocitos **aumenta** considerablemente respecto a los grupos control, lo que va acompañado de una **disminución** en el **número de gotas** detectadas por campo visual (`num_drops`). Esto ocurre porque, al hipertrofiarse los adipocitos y ocupar una mayor superficie de la preparación histológica, caben menos células dentro de un mismo campo de visión. En conjunto, estas métricas sugieren que la dieta alta en grasas induce una expansión del tejido adiposo mediada principalmente por el aumento de tamaño de los adipocitos existentes (hipertrofia) más que por un incremento en su número.
+
+    3.2
+
+    3.4
