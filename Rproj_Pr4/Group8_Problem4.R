@@ -346,10 +346,10 @@ logistic_summary <- logistic_params %>%
 print(logistic_summary)
 
 # Conclusiones del modelo logístico:
-# - Asym (máximo): WT crece más (~3.21-3.31), ΔpiPolB cae (~2.43-2.46) y ΔpiPolB+piPolB
-# se recupera con arabinosa (~3.07) pero no sin ella (~2.50).
-# - xmid (tiempo medio): WT es más rápido (~4.50-4.67) que ΔpiPolB (~5.14-5.19);
-#   ΔpiPolB+piPolB se acerca a WT con arabinosa (~4.80) y queda cerca de ΔpiPolB sin ella (~5.18).
+# - Asym (máximo): WT crece más (~3.21 con arabinosa; 3.31 sin arabinosa), ΔpiPolB cae (~2.43 con arabinosa; 2.46 sin arabinosa) y ΔpiPolB+piPolB
+# se recupera con arabinosa (3.07) pero no sin ella (~2.50).
+# - xmid (tiempo medio): WT es más rápido (4.50h sin arabinosa; 4.67 con arabinosa) que ΔpiPolB (~5.14 con arabinosa; 5.19 sin arabinosa);
+#   ΔpiPolB+piPolB se acerca a WT con arabinosa (~4.80 h) y queda cerca de ΔpiPolB sin ella (~5.18h).
 # - scal (escala): muy estable entre grupos (~0.95-1.11).
 
 #===TASK 4: Model analysis===
