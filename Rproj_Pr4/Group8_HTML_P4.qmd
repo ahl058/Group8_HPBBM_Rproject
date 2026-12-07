@@ -8,7 +8,7 @@ format:
 editor: visual
 ---
 
-## Proyecto 4: Efecto de la polimerasa piPolB en el crecimiento de *E. coli*
+## **Proyecto 4: Efecto de la polimerasa piPolB en el crecimiento de *E. coli***
 
 ```{r}
 #| label: setup
@@ -32,9 +32,19 @@ dir.create("results", showWarnings = FALSE)
 
 Las curvas de crecimiento son herramientas útiles que permiten entender las dinámicas de crecimiento de organismos o poblaciones en el tiempo. En el contexto de la microbiología, permiten visualizar la proliferación de microorganismos sujetos a diferentes condiciones.
 
-A continuación, estudiaremos el efecto de la ausencia de la polimerasa independiente de primer piPolB de *E. coli* en su crecimiento, así como la presencia de un plásmido inducible por arabinosa de esta misma polimerasa. Para ello, modelizaremos las curvas de crecimiento de tres cepas de *E. coli* (WT, 𝚫piPolB, 𝚫piPolB+piPolB), en ausencia y presenca de arabinosa. Con esto, sabremos si la ausencia de esta polimerasa tiene efectos en el crecimiento de *E. coli*.
+A continuación, estudiaremos el efecto de la ausencia de la polimerasa independiente de primer piPolB de *E. coli* en su crecimiento, así como la presencia de un plásmido inducible por arabinosa de esta misma polimerasa. Para ello, modelizaremos las curvas de crecimiento de tres cepas de *E. coli* (WT, 𝚫piPolB, 𝚫piPolB+piPolB), en ausencia y presencia de arabinosa. Con esto, sabremos el efecto de esta polimerasa sobre el crecimiento de *E. coli*.
 
 ### **Procesamiento de los datos**
+
+Los datos brutos proceden de 8 archivos de texto tabulados ubicados en el directorio 'data/'. Cada archivo corresponde a una réplica experimental y contiene tres variables principales:
+
+- Tiempo : tiempo de incubación en horas (de 0 a 8 h)
+
+<!-- -->
+
+- OD600: densidad óptica medida a 600 nm como estimador del crecimiento bacteriano
+
+- Cepa: identificador de cada una de las tres cepas estudiadas (\`WT', \`ΔpiPolB' y \`ΔpiPolB+piPolB')
 
 En primer lugar, vamos a buscar los archivos en el directorio, y los vamos a ordenar por nombre para poder separar posteriormente las dos condiciones.
 
@@ -42,7 +52,7 @@ En primer lugar, vamos a buscar los archivos en el directorio, y los vamos a ord
 (archivos <- sort(list.files("data", full.names = TRUE)))
 ```
 
-Creamos una función que nos permite leer los archivos del directorio e insertarlas todas en un data frame con su número de archivo correspondiente:
+Creamos una función que nos permite leer los archivos del directorio e introducirlos en un data frame con su número de archivo correspondiente:
 
 ```{r}
 leer_archivos <- function(lista_archivos) {
@@ -94,14 +104,6 @@ gr_all_long <- aggregate(
   FUN = mean
 )
 
-gr_all_long$Cepa <- factor(
-  gr_all_long$Cepa,
-  levels = c("WT", "ΔpiPolB", "ΔpiPolB+piPolB")
-)
-
-# Ordeno por condición, cepa, réplica y tiempo de menor a mayor
-gr_all_long <- gr_all_long %>%
-  arrange(Condition, Cepa, replica, Tiempo)
 ```
 
 Convertimos en factor la variable "Cepa" para posteriormente realizar las gráficas y comparaciones estadísticas:
@@ -118,6 +120,8 @@ Ahora vamos a separar el data frame según las condiciones "sin arabinosa" y "co
 ```{r}
  gr_all_long <- gr_all_long %>%
   arrange(Condition, Cepa, replica, Tiempo)
+
+# Convertimos la variable replica en factor para que no la identifique como un valor numérico.
  gr_all_long$replica <- as.factor(gr_all_long$replica)
 ```
 
@@ -199,7 +203,9 @@ gompertz_params <- gompertz_fits %>%
   select(Condition, Cepa, replica, K, mu_max, lambda_lag, aic, rmse)
 print(gompertz_params)
 ```
+
 A continuación, generaremos 100 predicciones equiespaciadas a partir del modelo de Gompertz en el intervalo de tiempo en el que se agrupan los datos (0h - 8h). Esto es necesario para poder ver una curva suave.
+
 ```{r}
 gompertz_preds <- gompertz_fits %>%
   rowwise() %>%
@@ -216,7 +222,9 @@ gompertz_preds <- gompertz_fits %>%
   select(Condition, Cepa, replica, pred_df) %>%
   unnest(pred_df)
 ```
-A continuación representaremos las curvas a partir del modelo creado, y también los puntos de los datos reales que nos permitirán ver cómo se ajusta el modelo. 
+
+A continuación representaremos las curvas a partir del modelo creado, y también los puntos de los datos reales que nos permitirán ver cómo se ajusta el modelo.
+
 ```{r}
 p_gompertz_fit <- ggplot(gr_all_long, aes(x = Tiempo, y = OD600, color = replica)) +
   geom_point(size = 1.8, alpha = 0.8) +
@@ -232,8 +240,9 @@ p_gompertz_fit <- ggplot(gr_all_long, aes(x = Tiempo, y = OD600, color = replica
 ggsave("results/gompertz_model_fit.png", plot = p_gompertz_fit, width = 9, height = 5.5)
 print(p_gompertz_fit)
 ```
-Finalmente, calcularemos y representaremos los residuos del modelo. 
-/
+
+Finalmente, calcularemos y representaremos los residuos del modelo.
+
 ```{r}
 gompertz_resids <- gompertz_fits %>%
   rowwise() %>%
@@ -262,7 +271,327 @@ print(p_gompertz_resids)
 ```
 
 #### Modelo logístico
-A continuación, ajustaremos un modelo logístico con nlsLM() para tener otra alternativa sigmoidea frente a Gompertz. A diferencia de Gompertz (asimétrico), la curva logística es simétrica respecto a su punto de inflexión (xmid), donde alcanza la mitad de Asym.
+
+A continuación, ajustaremos un modelo logístico con nlsLM() para tener otra alternativa sigmoidea frente a Gompertz. A diferencia de Gompertz (asimétrico), la curva logística es simétrica respecto a su punto de inflexión (xmid), donde alcanza la mitad de su asíntota (Asym.)
+
 ```{r}
+logistic_fits <- gr_all_long %>%
+  group_by(Condition, Cepa, replica) %>%
+  summarise(
+    model = list({
+      # Cogemos los datos del subgrupo actual (una condición, una cepa y una réplica)
+      df_sub <- pick(Tiempo, OD600)
+      
+      # Calculamos valores iniciales razonables para Asym, xmid y scal
+      max_od     <- max(df_sub$OD600, na.rm = TRUE)
+      asym_start <- ifelse(is.finite(max_od) && max_od > 0, max_od * 1.05, 1)
+      half_od    <- asym_start / 2
+      xmid_start <- df_sub$Tiempo[which.min(abs(df_sub$OD600 - half_od))]
+      if (length(xmid_start) == 0 || is.na(xmid_start)) {
+        xmid_start <- median(df_sub$Tiempo, na.rm = TRUE)
+      }
+      scal_start <- 0.5
+      
+      # Ajusta el modelo logístico mediante mínimos cuadrados no lineales
+      nlsLM(
+        OD600 ~ Asym / (1 + exp((xmid - Tiempo) / scal)),
+        data = df_sub,
+        start = list(Asym = asym_start, xmid = xmid_start, scal = scal_start),
+        lower = c(Asym = 0, xmid = -Inf, scal = 1e-4),
+        control = nls.lm.control(maxiter = 500)
+      )
+    }),
+    .groups = "drop"
+  ) %>%
+  mutate(
+    # Extraemos parámetros estimados y métricas AIC y RMSE
+    Asym = sapply(model, function(m) coef(m)[["Asym"]]),
+    xmid = sapply(model, function(m) coef(m)[["xmid"]]),
+    scal = sapply(model, function(m) coef(m)[["scal"]]),
+    aic  = sapply(model, AIC),
+    rmse = sapply(model, function(m) sqrt(mean(residuals(m)^2)))
+  )
+
+# Creamos una tabla limpia con los parámetros y métricas del modelo logístico
+logistic_params <- logistic_fits %>%
+  select(Condition, Cepa, replica, Asym, xmid, scal, aic, rmse)
+print(logistic_params)
 
 ```
+
+Generamos 100 puntos de tiempo equiespaciados para dibujar las líneas predichas directamente por el modelo logístico sobre los datos observados:
+
+```{r}
+logistic_preds <- logistic_fits %>%
+  rowwise() %>%
+  mutate(
+    pred_df = list({
+      t_grid <- seq(min(gr_all_long$Tiempo), max(gr_all_long$Tiempo), length.out = 100)
+      data.frame(
+        Tiempo = t_grid,
+        OD600_pred = predict(model, newdata = data.frame(Tiempo = t_grid))
+      )
+    })
+  ) %>%
+  ungroup() %>%
+  select(Condition, Cepa, replica, pred_df) %>%
+  unnest(pred_df)
+
+p_logistic_fit <- ggplot(gr_all_long, aes(x = Tiempo, y = OD600, color = replica)) +
+  geom_point(size = 1.8, alpha = 0.8) +
+  geom_line(data = logistic_preds, aes(y = OD600_pred), linewidth = 0.8) +
+  facet_grid(Condition ~ Cepa) +
+  labs(
+    title = "Logistic model fit across strains, conditions, and replicates",
+    x = "Time",
+    y = "OD600"
+  ) +
+  theme_bw()
+
+ggsave("results/logistic_model_fit.png", plot = p_logistic_fit, width = 9, height = 5.5)
+print(p_logistic_fit)
+
+```
+
+Calculamos y representamos los residuos del modelo logístico frente a sus valores ajustados para verificar la calidad del ajuste:
+
+```{r}
+logistic_resids <- logistic_fits %>%
+  rowwise() %>%
+  mutate(
+    res_df = list(data.frame(
+      fitted = fitted(model),
+      resid  = residuals(model)
+    ))
+  ) %>%
+  ungroup() %>%
+  select(Condition, Cepa, replica, res_df) %>%
+  unnest(res_df)
+
+p_logistic_resids <- ggplot(logistic_resids, aes(x = fitted, y = resid)) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "red") +
+  geom_point(alpha = 0.7) +
+  facet_grid(Condition ~ Cepa) +
+  labs(
+    title = "Logistic model residuals vs. fitted values",
+    x = "Fitted OD600",
+    y = "Residuals"
+  ) +
+  theme_bw()
+
+ggsave("results/logistic_residuals.png", plot = p_logistic_resids, width = 9, height = 5.5)
+print(p_logistic_resids)
+```
+
+#### Comparación ente Gompertz y Logístico
+
+Para seleccionar el modelo que mejor describe el crecimiento de E.coli en nuestros datos, comparamos el AIC medio y el RMSE medio de ambos ajustes:
+
+```{r}
+model_comparison <- bind_rows(
+  gompertz_params %>% mutate(Model = "Gompertz") %>% select(Model, Condition, Cepa, replica, aic, rmse),
+  logistic_params %>% mutate(Model = "Logistic") %>% select(Model, Condition, Cepa, replica, aic, rmse)
+) %>%
+  group_by(Model) %>%
+  summarise(
+    mean_AIC  = mean(aic, na.rm = TRUE),
+    mean_RMSE = mean(rmse, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+print(model_comparison)
+```
+
+Al compararlos, podemos observar que el modelo logístico obtiene valores medios más bajos tanto en AIC como en RMSE.
+
+### Análisis de parámetros y comparaciones estadísticas
+
+Una vez seleccionado el modelo logístico como el que mejor describe nuestras curvas de crecimiento, analizaremos sus parámetros principales (Asym, xmid y scal) para evaluar el efecto de la ausencia de 'piPolB' y su rescate mediante inducción con arabinosa.
+
+1.  **Cálculo de parámetros derivados ('𝜇_max' y 'doubling_time')**
+
+A partir del parámetro \`scal\` estimado por el modelo logístico para cada réplica, calculamos dos parámetros: la tasa máxima de crecimiento (\`mu_max = 1 / scal\`) y el tiempo de duplicación (\`doubling_time = log(2) \* scal\`).
+
+```{r}
+logistic_analysis <- logistic_params %>%
+  mutate(
+    mu_max        = 1 / scal,
+    doubling_time = log(2) * scal
+  )
+
+print(logistic_analysis)
+```
+
+2.  **Resumen estadístico por condición y cepa**
+
+Agrupamos los resultados por Condition y Cepa para obtener la media y la desviación estándar de Asym (crecimiento máximo), xmid (tiempo al punto medio) y doubling_time (tiempo de duplicación).
+
+```{r}
+task4_summary <- logistic_analysis %>%
+  group_by(Condition, Cepa) %>%
+  summarise(
+    mean_Asym = mean(Asym, na.rm = TRUE),
+    sd_Asym   = sd(Asym, na.rm = TRUE),
+    mean_xmid = mean(xmid, na.rm = TRUE),
+    sd_xmid   = sd(xmid, na.rm = TRUE),
+    mean_td   = mean(doubling_time, na.rm = TRUE),
+    sd_td     = sd(doubling_time, na.rm = TRUE),
+    .groups   = "drop"
+  )
+
+print(task4_summary)
+```
+
+3.  **Visualización de los resultados mediante boxplots**
+
+Representamos la distribución de cada parámetro entre las tres cepas (WT, 𝚫piPolB, 𝚫piPolB+piPolB) y las dos condiciones (Without Arabinose y With Arabinose) para observar visualmente las diferencias y la dispersión entre réplicas.
+
+3.1 Crecimiento máximo (Asym)
+
+```{r}
+p_asym_box <- ggplot(logistic_analysis, aes(x = Cepa, y = Asym, fill = Condition)) +
+  geom_boxplot() +
+  labs(
+    title = "Maximum growth (Asym) by strain and condition",
+    x = "Strain",
+    y = "Asym (OD600)"
+  ) +
+  theme_bw()
+
+ggsave("results/boxplot_asym.png", plot = p_asym_box, width = 8, height = 5)
+print(p_asym_box)
+```
+
+3.2 Tiempo en el punto medio (xmid)
+
+```{r}
+p_xmid_box <- ggplot(logistic_analysis, aes(x = Cepa, y = xmid, fill = Condition)) +
+  geom_boxplot() +
+  labs(
+    title = "Midpoint time (xmid) by strain and condition",
+    x = "Strain",
+    y = "xmid (hours)"
+  ) +
+  theme_bw()
+
+ggsave("results/boxplot_xmid.png", plot = p_xmid_box, width = 8, height = 5)
+print(p_xmid_box)
+```
+
+3.3 Tiempo de duplicación (doubling_time)
+
+```{r}
+p_td_box <- ggplot(logistic_analysis, aes(x = Cepa, y = doubling_time, fill = Condition)) +
+  geom_boxplot() +
+  labs(
+    title = "Doubling time by strain and condition",
+    x = "Strain",
+    y = "Doubling time (hours)"
+  ) +
+  theme_bw()
+
+ggsave("results/boxplot_doubling_time.png", plot = p_td_box, width = 8, height = 5)
+print(p_td_box)
+```
+
+4.  **Comparación entre cepas dentro de cada condición (ANOVA y Tukey HSD)**
+
+Separamos los datos en dos subconjuntos (Without Arabinose y With Arabinose) y aplicamos un **ANOVA de un factor** (aov()) seguido de la prueba post-hoc **Tukey HSD** (TurkeyHSD()) para identificar qué pares de cepas presentan diferencias estadísticamente significativas (p\<0.05).
+
+```{r}
+sin_ara <- logistic_analysis %>% filter(Condition == "Without Arabinose")
+con_ara <- logistic_analysis %>% filter(Condition == "With Arabinose")
+```
+
+4.1 Comparación de cepas sin arabinosa
+
+```{r}
+# Asym sin arabinosa
+aov_asym_sin <- aov(Asym ~ Cepa, data = sin_ara)
+summary(aov_asym_sin)
+TukeyHSD(aov_asym_sin)
+
+# xmid sin arabinosa
+aov_xmid_sin <- aov(xmid ~ Cepa, data = sin_ara)
+summary(aov_xmid_sin)
+TukeyHSD(aov_xmid_sin)
+
+# doubling_time sin arabinosa
+aov_td_sin <- aov(doubling_time ~ Cepa, data = sin_ara)
+summary(aov_td_sin)
+TukeyHSD(aov_td_sin)
+```
+
+4.2 Comparación de cepas con arabinosa
+
+```{r}
+# Asym con arabinosa
+aov_asym_con <- aov(Asym ~ Cepa, data = con_ara)
+summary(aov_asym_con)
+TukeyHSD(aov_asym_con)
+
+# xmid con arabinosa
+aov_xmid_con <- aov(xmid ~ Cepa, data = con_ara)
+summary(aov_xmid_con)
+TukeyHSD(aov_xmid_con)
+
+# doubling_time con arabinosa
+aov_td_con <- aov(doubling_time ~ Cepa, data = con_ara)
+summary(aov_td_con)
+TukeyHSD(aov_td_con)
+```
+
+5.  **Efecto de la arabinosa dentro de cada cepa (t-test)**
+
+Por último, realizamos pruebas **t de Student (t.test())** comparando With Arabinose frente a Without Arabinose dentro de cada cepa por separado, con el fin de comprobar si la adición de arabinosa modifica significativamente Asym o doubling_time.
+
+```{r}
+# Efecto de la arabinosa sobre Asym en cada cepa
+t.test(Asym ~ Condition, data = subset(logistic_analysis, Cepa == "WT"))
+t.test(Asym ~ Condition, data = subset(logistic_analysis, Cepa == "ΔpiPolB"))
+t.test(Asym ~ Condition, data = subset(logistic_analysis, Cepa == "ΔpiPolB+piPolB"))
+
+# Efecto de la arabinosa sobre doubling_time en cada cepa
+t.test(doubling_time ~ Condition, data = subset(logistic_analysis, Cepa == "WT"))
+t.test(doubling_time ~ Condition, data = subset(logistic_analysis, Cepa == "ΔpiPolB"))
+t.test(doubling_time ~ Condition, data = subset(logistic_analysis, Cepa == "ΔpiPolB+piPolB"))
+```
+
+6.  Comparación cuantitativa relativa entre grupos
+
+Calculamos las razones (*fold-change*) entre las medias de los parámetros principales para cuantificar cuántas veces aumenta o disminuye cada variable respecto a la cepa control o tras la inducción con arabinosa:
+
+```{r}
+# Razones de Asym, xmid y doubling_time respecto a WT en cada condición
+rel_comparison <- task4_summary %>%
+  group_by(Condition) %>%
+  mutate(
+    ratio_Asym_vs_WT = mean_Asym / mean_Asym[Cepa == "WT"],
+    ratio_xmid_vs_WT = mean_xmid / mean_xmid[Cepa == "WT"],
+    ratio_td_vs_WT   = mean_td   / mean_td[Cepa == "WT"]
+  ) %>%
+  ungroup()
+
+print(rel_comparison %>% select(Condition, Cepa, mean_Asym, ratio_Asym_vs_WT, mean_xmid, ratio_xmid_vs_WT, mean_td, ratio_td_vs_WT))
+
+# Efecto cuantitativo de la arabinosa dentro de cada cepa (Con / Sin arabinosa)
+ara_effect <- task4_summary %>%
+  select(Condition, Cepa, mean_Asym, mean_xmid, mean_td) %>%
+  pivot_wider(names_from = Condition, values_from = c(mean_Asym, mean_xmid, mean_td)) %>%
+  mutate(
+    fold_Asym_Ara = `mean_Asym_With Arabinose` / `mean_Asym_Without Arabinose`,
+    fold_td_Ara   = `mean_td_With Arabinose`   / `mean_td_Without Arabinose`
+  )
+
+print(ara_effect)
+```
+
+### Conclusiones
+
+1.  **¿Se ve afectado el crecimiento por la ausencia de piPolB?** Sí. Tras seleccionar el modelo logístico frente al de Gompertz por presentar un mejor ajuste global (AIC y RMSE menores), vemos que ΔpiPolB alcanza un crecimiento máximo (Asym) significativamente menor que WT tanto sin arabinosa (2,46 vs. 3,31, 0,74 veces el valor de WT; Tukey p = 0,0000571) como con arabinosa (2,43 vs. 3,21, 0,76 veces WT; Tukey p = 0,0004928). Además, sin arabinosa retrasa el tiempo al punto medio (xmid: 5,19 h vs. 4,50 h, 1,15 veces; Tukey p = 0,00478), lo que sugiere una progresión más lenta hacia la densidad máxima.
+
+2.  **¿Recupera la expresión de piPolB los niveles de crecimiento?** Sí. En la cepa complementada ΔpiPolB+piPolB, la inducción con arabinosa aumenta significativamente Asym de 2,50 a 3,07 (1,23 veces; t-test p = 0,01227), alcanzando niveles equivalentes a WT con arabinosa (3,07 vs. 3,21, 0,96 veces WT; Tukey p = 0,562) y superiores a ΔpiPolB (2,43; Tukey p = 0,00190). Esto indica que la expresión de piPolB rescata el fenotipo de crecimiento máximo.
+
+3.  **¿Afecta por sí sola la arabinosa al crecimiento?** No. En las cepas sin plásmido complementario, la adición de arabinosa no cambia de forma significativa Asym ni en WT (3,21 vs. 3,31, 0,97 veces, p = 0,4668) ni en ΔpiPolB (2,43 vs. 2,46, 0,99 veces, p = 0,7675). Por tanto, el inductor por sí solo no altera el crecimiento y la recuperación en ΔpiPolB+piPolB es específica de piPolB.
+
+4.  **¿Cómo cambia cuantitativamente el doubling_time?** No muestra diferencias estadísticamente significativas entre cepas ni entre condiciones (ANOVA p \> 0,09; t-test p \> 0,43). Cuantitativamente, los valores medios se mantienen cercanos: sin arabinosa son 0,766 h (WT), 0,690 h (ΔpiPolB, 0,90 veces WT) y 0,676 h (ΔpiPolB+piPolB, 0,88 veces WT); con arabinosa son 0,756 h (WT), 0,661 h (ΔpiPolB, 0,87 veces WT) y 0,713 h (ΔpiPolB+piPolB, 0,94 veces WT). En conjunto, piPolB parece influir más en el rendimiento máximo (Asym) que en la velocidad de duplicación exponencial.

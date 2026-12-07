@@ -4,6 +4,24 @@ Esto también es lo mismo para un inductor de arabinosa (en los datos pone que h
 De momento lo que está hecho es el trabajo de reordenar los data frames y juntarlos, junto con hacer la media y la desviación estándar de los datos. 
 
 --- Gráficos que he quitado ---
+gr_curves <- gr_long %>%
+  group_by(Cepa, Tiempo) %>%
+  summarise(
+    OD600_mean = mean(OD600, na.rm = TRUE),
+    OD600_sd   = sd(OD600, na.rm = TRUE),
+    .groups = "drop") %>%
+  as.data.frame()
+
+gr_curves_Ara <- gr_long_Ara %>%
+  group_by(Cepa, Tiempo) %>%
+  summarise(
+    OD600_mean = mean(OD600, na.rm = TRUE),
+    OD600_sd   = sd(OD600, na.rm = TRUE),
+    .groups = "drop")%>%
+  as.data.frame()
+
+# --- SIN ARABINOSA ---
+
 p_sin_ara <- ggplot(gr_long, aes(x=Tiempo, y=OD600, fill = replica))+
   geom_col()+
   facet_wrap(.~Cepa)
@@ -97,3 +115,24 @@ p_sum_con_ara <- ggplot(gr_curves_Ara, aes(x=Tiempo, y=OD600_mean, color = Cepa)
   theme_bw()
 print(p_sum_con_ara)
 ggsave("results/summary_with_arabinose.png", plot = p_sum_con_ara, width = 8, height = 4.5)
+
+# --- COMPARACIÓN DE AMBAS CONDICIONES ---
+#First, create the data frame ggplot function needs as argument:
+gr_compare<-bind_rows(
+  gr_curves %>% select(Tiempo, Cepa, OD600_mean, OD600_sd) %>% mutate(Condition="Whithout Arabinose"),
+  gr_curves_Ara %>% select(Tiempo, Cepa, OD600_mean, OD600_sd)%>% mutate(Condition='With Arabinose'))
+
+p_compare <- ggplot(gr_compare, aes(x=Tiempo, y=OD600_mean, color = Cepa))+
+  geom_line(linewidth=0.8)+
+  geom_point(size=2)+
+  geom_errorbar(aes(ymin = OD600_mean - OD600_sd, 
+                    ymax = OD600_mean + OD600_sd),width=0.2)+
+  facet_grid(Condition~Cepa)+
+  labs(title = 'E. coli growth curves: testing Arabinose iPolB induction and phenotype rescue', 
+       y = 'OD600 mean', x = 'Time')+
+  scale_color_manual(values = c('WT' = "#E5989B", 
+                                'ΔpiPolB+piPolB' = "#acf170",
+                                'ΔpiPolB' = "#4ce7ec"))+
+  theme_bw()
+print(p_compare)
+ggsave("results/growth_curves_comparison.png", plot = p_compare, width = 9, height = 5.5)

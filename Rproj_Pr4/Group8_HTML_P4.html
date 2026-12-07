@@ -89,7 +89,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <h2 id="toc-title">Table of contents</h2>
    
   <ul>
-  <li><a href="#proyecto-4-efecto-de-la-polimerasa-pipolb-en-el-crecimiento-de-e.-coli" id="toc-proyecto-4-efecto-de-la-polimerasa-pipolb-en-el-crecimiento-de-e.-coli" class="nav-link active" data-scroll-target="#proyecto-4-efecto-de-la-polimerasa-pipolb-en-el-crecimiento-de-e.-coli">Proyecto 4: Efecto de la polimerasa piPolB en el crecimiento de <em>E. coli</em></a></li>
+  <li><a href="#proyecto-4-efecto-de-la-polimerasa-pipolb-en-el-crecimiento-de-e.-coli" id="toc-proyecto-4-efecto-de-la-polimerasa-pipolb-en-el-crecimiento-de-e.-coli" class="nav-link active" data-scroll-target="#proyecto-4-efecto-de-la-polimerasa-pipolb-en-el-crecimiento-de-e.-coli"><strong>Proyecto 4: Efecto de la polimerasa piPolB en el crecimiento de <em>E. coli</em></strong></a>
+  <ul class="collapse">
+  <li><a href="#background-biológico" id="toc-background-biológico" class="nav-link" data-scroll-target="#background-biológico"><strong>Background biológico</strong></a></li>
+  <li><a href="#procesamiento-de-los-datos" id="toc-procesamiento-de-los-datos" class="nav-link" data-scroll-target="#procesamiento-de-los-datos"><strong>Procesamiento de los datos</strong></a></li>
+  <li><a href="#visualización-de-los-datos" id="toc-visualización-de-los-datos" class="nav-link" data-scroll-target="#visualización-de-los-datos"><strong>Visualización de los datos</strong></a></li>
+  <li><a href="#modelización-de-los-datos" id="toc-modelización-de-los-datos" class="nav-link" data-scroll-target="#modelización-de-los-datos">Modelización de los datos</a></li>
+  <li><a href="#análisis-de-parámetros-y-comparaciones-estadísticas" id="toc-análisis-de-parámetros-y-comparaciones-estadísticas" class="nav-link" data-scroll-target="#análisis-de-parámetros-y-comparaciones-estadísticas">Análisis de parámetros y comparaciones estadísticas</a></li>
+  <li><a href="#conclusiones" id="toc-conclusiones" class="nav-link" data-scroll-target="#conclusiones">Conclusiones</a></li>
+  </ul></li>
   </ul>
 </nav>
 </div>
@@ -123,15 +131,23 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 
 <section id="proyecto-4-efecto-de-la-polimerasa-pipolb-en-el-crecimiento-de-e.-coli" class="level2">
-<h2 class="anchored" data-anchor-id="proyecto-4-efecto-de-la-polimerasa-pipolb-en-el-crecimiento-de-e.-coli">Proyecto 4: Efecto de la polimerasa piPolB en el crecimiento de <em>E. coli</em></h2>
-<ol type="1">
-<li><strong>Background biológico</strong></li>
-</ol>
+<h2 class="anchored" data-anchor-id="proyecto-4-efecto-de-la-polimerasa-pipolb-en-el-crecimiento-de-e.-coli"><strong>Proyecto 4: Efecto de la polimerasa piPolB en el crecimiento de <em>E. coli</em></strong></h2>
+<section id="background-biológico" class="level3">
+<h3 class="anchored" data-anchor-id="background-biológico"><strong>Background biológico</strong></h3>
 <p>Las curvas de crecimiento son herramientas útiles que permiten entender las dinámicas de crecimiento de organismos o poblaciones en el tiempo. En el contexto de la microbiología, permiten visualizar la proliferación de microorganismos sujetos a diferentes condiciones.</p>
-<p>A continuación, estudiaremos el efecto de la ausencia de la polimerasa independiente de primer piPolB de <em>E. coli</em> en su crecimiento, así como la presencia de un plásmido inducible por arabinosa de esta misma polimerasa. Para ello, modelizaremos las curvas de crecimiento de tres cepas de <em>E. coli</em> (WT, 𝚫piPolB, 𝚫piPolB+piPolB), en ausencia y presenca de arabinosa. Con esto, sabremos si la ausencia de esta polimerasa tiene efectos en el crecimiento de <em>E. coli</em>.</p>
-<ol start="2" type="1">
-<li><strong>Procesamiento de los datos</strong></li>
-</ol>
+<p>A continuación, estudiaremos el efecto de la ausencia de la polimerasa independiente de primer piPolB de <em>E. coli</em> en su crecimiento, así como la presencia de un plásmido inducible por arabinosa de esta misma polimerasa. Para ello, modelizaremos las curvas de crecimiento de tres cepas de <em>E. coli</em> (WT, 𝚫piPolB, 𝚫piPolB+piPolB), en ausencia y presencia de arabinosa. Con esto, sabremos el efecto de esta polimerasa sobre el crecimiento de <em>E. coli</em>.</p>
+</section>
+<section id="procesamiento-de-los-datos" class="level3">
+<h3 class="anchored" data-anchor-id="procesamiento-de-los-datos"><strong>Procesamiento de los datos</strong></h3>
+<p>Los datos brutos proceden de 8 archivos de texto tabulados ubicados en el directorio ‘data/’. Cada archivo corresponde a una réplica experimental y contiene tres variables principales:</p>
+<ul>
+<li>Tiempo : tiempo de incubación en horas (de 0 a 8 h)</li>
+</ul>
+<!-- -->
+<ul>
+<li><p>OD600: densidad óptica medida a 600 nm como estimador del crecimiento bacteriano</p></li>
+<li><p>Cepa: identificador de cada una de las tres cepas estudiadas (`WT’, `ΔpiPolB’ y `ΔpiPolB+piPolB’)</p></li>
+</ul>
 <p>En primer lugar, vamos a buscar los archivos en el directorio, y los vamos a ordenar por nombre para poder separar posteriormente las dos condiciones.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>(archivos <span class="ot">&lt;-</span> <span class="fu">sort</span>(<span class="fu">list.files</span>(<span class="st">"data"</span>, <span class="at">full.names =</span> <span class="cn">TRUE</span>)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -142,7 +158,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 [7] "data/growth_curves_Ara3.txt" "data/growth_curves_Ara4.txt"</code></pre>
 </div>
 </div>
-<p>Creamos una función que nos permite leer los archivos del directorio e insertarlas todas en un data frame con su número de archivo correspondiente:</p>
+<p>Creamos una función que nos permite leer los archivos del directorio e introducirlos en un data frame con su número de archivo correspondiente:</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>leer_archivos <span class="ot">&lt;-</span> <span class="cf">function</span>(lista_archivos) {</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  tablas <span class="ot">&lt;-</span> <span class="fu">lapply</span>(<span class="dv">1</span><span class="sc">:</span><span class="fu">length</span>(lista_archivos), <span class="cf">function</span>(i) {</span>
@@ -220,16 +236,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>  OD600 <span class="sc">~</span> Condition <span class="sc">+</span> Cepa <span class="sc">+</span> replica <span class="sc">+</span> Tiempo,</span>
 <span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> gr_all_long,</span>
 <span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">FUN =</span> mean</span>
-<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>gr_all_long<span class="sc">$</span>Cepa <span class="ot">&lt;-</span> <span class="fu">factor</span>(</span>
-<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>  gr_all_long<span class="sc">$</span>Cepa,</span>
-<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"WT"</span>, <span class="st">"ΔpiPolB"</span>, <span class="st">"ΔpiPolB+piPolB"</span>)</span>
-<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a><span class="co"># Ordeno por condición, cepa, réplica y tiempo de menor a mayor</span></span>
-<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a>gr_all_long <span class="ot">&lt;-</span> gr_all_long <span class="sc">%&gt;%</span></span>
-<span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(Condition, Cepa, replica, Tiempo)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Convertimos en factor la variable “Cepa” para posteriormente realizar las gráficas y comparaciones estadísticas:</p>
 <div class="cell">
@@ -242,7 +249,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a> gr_all_long <span class="ot">&lt;-</span> gr_all_long <span class="sc">%&gt;%</span></span>
 <span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(Condition, Cepa, replica, Tiempo)</span>
-<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a> gr_all_long<span class="sc">$</span>replica <span class="ot">&lt;-</span> <span class="fu">as.factor</span>(gr_all_long<span class="sc">$</span>replica)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Convertimos la variable replica en factor para que no la identifique como un valor numérico.</span></span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a> gr_all_long<span class="sc">$</span>replica <span class="ot">&lt;-</span> <span class="fu">as.factor</span>(gr_all_long<span class="sc">$</span>replica)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Separamos en dos data frames</span></span>
@@ -309,10 +318,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   Without Arabinose  0       0              0</code></pre>
 </div>
 </div>
-<ol start="3" type="1">
-<li><strong>Visualización de los datos</strong></li>
-</ol>
-<p>Ahora realizaremos gráficos para observar los replicados por separado.</p>
+</section>
+<section id="visualización-de-los-datos" class="level3">
+<h3 class="anchored" data-anchor-id="visualización-de-los-datos"><strong>Visualización de los datos</strong></h3>
+<p>Ahora realizaremos gráficos para observar los replicados por separado y visualizar la variabilidad entre las diferentes réplicas. Para ello, representaremos el gráfico de líneas y de puntos de cada replicado.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>lines_no_Ara <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(gr_long, <span class="fu">aes</span>(<span class="at">x =</span> Tiempo, <span class="at">y=</span>OD600, <span class="at">group =</span> replica, <span class="at">col =</span> replica))<span class="sc">+</span></span>
 <span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>()<span class="sc">+</span></span>
@@ -345,6 +354,736 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 </div>
+</section>
+<section id="modelización-de-los-datos" class="level3">
+<h3 class="anchored" data-anchor-id="modelización-de-los-datos">Modelización de los datos</h3>
+<p>Una vez con los datos organizados, modelizaremos las curvas de crecimiento correspondientes a cada replicado, cada mutante y en las dos condiciones. Asimismo, compararemos dos modelos diferentes para ver cual se ajusta mejor a los datos.</p>
+<section id="modelo-de-gompertz" class="level4">
+<h4 class="anchored" data-anchor-id="modelo-de-gompertz">Modelo de Gompertz</h4>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>gompertz_fits <span class="ot">&lt;-</span> gr_all_long <span class="sc">%&gt;%</span></span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(Condition, Cepa, replica) <span class="sc">%&gt;%</span></span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">model =</span> <span class="fu">list</span>({</span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>      <span class="co"># Cogemos los datos del subgrupo actual (una condición, una cepa y una réplica)</span></span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a>      df_sub <span class="ot">&lt;-</span> <span class="fu">pick</span>(Tiempo, OD600)</span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a>      </span>
+<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a>      <span class="co"># Calculamos los valores iniciales a partir de los datos para ayudar a la convergencia.</span></span>
+<span id="cb22-9"><a href="#cb22-9" aria-hidden="true" tabindex="-1"></a>      k_start   <span class="ot">&lt;-</span> <span class="fu">max</span>(df_sub<span class="sc">$</span>OD600, <span class="at">na.rm =</span> <span class="cn">TRUE</span>) <span class="sc">*</span> <span class="fl">1.05</span></span>
+<span id="cb22-10"><a href="#cb22-10" aria-hidden="true" tabindex="-1"></a>      mu_start  <span class="ot">&lt;-</span> <span class="fu">max</span>(<span class="fu">diff</span>(df_sub<span class="sc">$</span>OD600) <span class="sc">/</span> <span class="fu">diff</span>(df_sub<span class="sc">$</span>Tiempo), <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb22-11"><a href="#cb22-11" aria-hidden="true" tabindex="-1"></a>      mu_start  <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(<span class="fu">is.finite</span>(mu_start) <span class="sc">&amp;&amp;</span> mu_start <span class="sc">&gt;</span> <span class="dv">0</span>, mu_start, <span class="fl">0.2</span>)</span>
+<span id="cb22-12"><a href="#cb22-12" aria-hidden="true" tabindex="-1"></a>      lam_start <span class="ot">&lt;-</span> <span class="fu">median</span>(df_sub<span class="sc">$</span>Tiempo, <span class="at">na.rm =</span> <span class="cn">TRUE</span>) <span class="sc">*</span> <span class="fl">0.4</span></span>
+<span id="cb22-13"><a href="#cb22-13" aria-hidden="true" tabindex="-1"></a>      </span>
+<span id="cb22-14"><a href="#cb22-14" aria-hidden="true" tabindex="-1"></a>      <span class="co"># Ajusta la ecuación de Gompertz mediante mínimos cuadrados no lineales (Levenberg-Marquardt)</span></span>
+<span id="cb22-15"><a href="#cb22-15" aria-hidden="true" tabindex="-1"></a>      <span class="fu">nlsLM</span>(</span>
+<span id="cb22-16"><a href="#cb22-16" aria-hidden="true" tabindex="-1"></a>        OD600 <span class="sc">~</span> K <span class="sc">*</span> <span class="fu">exp</span>(<span class="sc">-</span><span class="fu">exp</span>((mu_max <span class="sc">*</span> <span class="fu">exp</span>(<span class="dv">1</span>) <span class="sc">/</span> K) <span class="sc">*</span> (lambda_lag <span class="sc">-</span> Tiempo) <span class="sc">+</span> <span class="dv">1</span>)),</span>
+<span id="cb22-17"><a href="#cb22-17" aria-hidden="true" tabindex="-1"></a>        <span class="at">data =</span> df_sub,</span>
+<span id="cb22-18"><a href="#cb22-18" aria-hidden="true" tabindex="-1"></a>        <span class="at">start =</span> <span class="fu">list</span>(<span class="at">K =</span> k_start, <span class="at">mu_max =</span> mu_start, <span class="at">lambda_lag =</span> lam_start),</span>
+<span id="cb22-19"><a href="#cb22-19" aria-hidden="true" tabindex="-1"></a>        <span class="at">lower =</span> <span class="fu">c</span>(<span class="at">K =</span> <span class="dv">0</span>, <span class="at">mu_max =</span> <span class="dv">0</span>, <span class="at">lambda_lag =</span> <span class="sc">-</span><span class="cn">Inf</span>),</span>
+<span id="cb22-20"><a href="#cb22-20" aria-hidden="true" tabindex="-1"></a>        <span class="at">control =</span> <span class="fu">nls.lm.control</span>(<span class="at">maxiter =</span> <span class="dv">500</span>)</span>
+<span id="cb22-21"><a href="#cb22-21" aria-hidden="true" tabindex="-1"></a>      )</span>
+<span id="cb22-22"><a href="#cb22-22" aria-hidden="true" tabindex="-1"></a>    }),</span>
+<span id="cb22-23"><a href="#cb22-23" aria-hidden="true" tabindex="-1"></a>    <span class="at">.groups =</span> <span class="st">"drop"</span></span>
+<span id="cb22-24"><a href="#cb22-24" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
+<span id="cb22-25"><a href="#cb22-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb22-26"><a href="#cb22-26" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Extraemos los parámetros estimados y dos métricas para evaluar el ajuste (AIC y RMSE)</span></span>
+<span id="cb22-27"><a href="#cb22-27" aria-hidden="true" tabindex="-1"></a>    <span class="at">K          =</span> <span class="fu">sapply</span>(model, <span class="cf">function</span>(m) <span class="fu">coef</span>(m)[[<span class="st">"K"</span>]]),</span>
+<span id="cb22-28"><a href="#cb22-28" aria-hidden="true" tabindex="-1"></a>    <span class="at">mu_max     =</span> <span class="fu">sapply</span>(model, <span class="cf">function</span>(m) <span class="fu">coef</span>(m)[[<span class="st">"mu_max"</span>]]),</span>
+<span id="cb22-29"><a href="#cb22-29" aria-hidden="true" tabindex="-1"></a>    <span class="at">lambda_lag =</span> <span class="fu">sapply</span>(model, <span class="cf">function</span>(m) <span class="fu">coef</span>(m)[[<span class="st">"lambda_lag"</span>]]),</span>
+<span id="cb22-30"><a href="#cb22-30" aria-hidden="true" tabindex="-1"></a>    <span class="at">aic        =</span> <span class="fu">sapply</span>(model, AIC),</span>
+<span id="cb22-31"><a href="#cb22-31" aria-hidden="true" tabindex="-1"></a>    <span class="at">rmse       =</span> <span class="fu">sapply</span>(model, <span class="cf">function</span>(m) <span class="fu">sqrt</span>(<span class="fu">mean</span>(<span class="fu">residuals</span>(m)<span class="sc">^</span><span class="dv">2</span>)))</span>
+<span id="cb22-32"><a href="#cb22-32" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb22-33"><a href="#cb22-33" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-34"><a href="#cb22-34" aria-hidden="true" tabindex="-1"></a><span class="co"># Creamos una tabla limpia con los parámetros y métricas de ajuste de cada réplica.</span></span>
+<span id="cb22-35"><a href="#cb22-35" aria-hidden="true" tabindex="-1"></a>gompertz_params <span class="ot">&lt;-</span> gompertz_fits <span class="sc">%&gt;%</span></span>
+<span id="cb22-36"><a href="#cb22-36" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(Condition, Cepa, replica, K, mu_max, lambda_lag, aic, rmse)</span>
+<span id="cb22-37"><a href="#cb22-37" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(gompertz_params)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 24 × 8
+   Condition      Cepa           replica     K mu_max lambda_lag    aic   rmse
+   &lt;chr&gt;          &lt;fct&gt;          &lt;fct&gt;   &lt;dbl&gt;  &lt;dbl&gt;      &lt;dbl&gt;  &lt;dbl&gt;  &lt;dbl&gt;
+ 1 With Arabinose WT             5        3.79  0.743       1.96 -13.0  0.0933
+ 2 With Arabinose WT             6        3.55  0.619       2.44 -25.9  0.0590
+ 3 With Arabinose WT             7        3.57  0.622       2.44 -25.8  0.0591
+ 4 With Arabinose WT             8        3.43  0.803       2.36  -7.64 0.126 
+ 5 With Arabinose ΔpiPolB        5        2.73  0.534       2.99 -22.5  0.0679
+ 6 With Arabinose ΔpiPolB        6        2.82  0.646       3.06 -16.0  0.0892
+ 7 With Arabinose ΔpiPolB        7        2.63  0.651       3.12 -17.6  0.0834
+ 8 With Arabinose ΔpiPolB        8        2.78  0.543       3.02 -23.9  0.0641
+ 9 With Arabinose ΔpiPolB+piPolB 5        3.55  0.648       1.74 -20.9  0.0650
+10 With Arabinose ΔpiPolB+piPolB 6        3.38  0.681       3.18 -17.6  0.0831
+# ℹ 14 more rows</code></pre>
+</div>
+</div>
+<p>A continuación, generaremos 100 predicciones equiespaciadas a partir del modelo de Gompertz en el intervalo de tiempo en el que se agrupan los datos (0h - 8h). Esto es necesario para poder ver una curva suave.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>gompertz_preds <span class="ot">&lt;-</span> gompertz_fits <span class="sc">%&gt;%</span></span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rowwise</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">pred_df =</span> <span class="fu">list</span>({</span>
+<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a>      t_grid <span class="ot">&lt;-</span> <span class="fu">seq</span>(<span class="fu">min</span>(gr_all_long<span class="sc">$</span>Tiempo), <span class="fu">max</span>(gr_all_long<span class="sc">$</span>Tiempo), <span class="at">length.out =</span> <span class="dv">100</span>)</span>
+<span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a>      <span class="fu">data.frame</span>(</span>
+<span id="cb24-7"><a href="#cb24-7" aria-hidden="true" tabindex="-1"></a>        <span class="at">Tiempo =</span> t_grid,</span>
+<span id="cb24-8"><a href="#cb24-8" aria-hidden="true" tabindex="-1"></a>        <span class="at">OD600_pred =</span> <span class="fu">predict</span>(model, <span class="at">newdata =</span> <span class="fu">data.frame</span>(<span class="at">Tiempo =</span> t_grid))</span>
+<span id="cb24-9"><a href="#cb24-9" aria-hidden="true" tabindex="-1"></a>      )</span>
+<span id="cb24-10"><a href="#cb24-10" aria-hidden="true" tabindex="-1"></a>    })</span>
+<span id="cb24-11"><a href="#cb24-11" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
+<span id="cb24-12"><a href="#cb24-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb24-13"><a href="#cb24-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(Condition, Cepa, replica, pred_df) <span class="sc">%&gt;%</span></span>
+<span id="cb24-14"><a href="#cb24-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">unnest</span>(pred_df)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>A continuación representaremos las curvas a partir del modelo creado, y también los puntos de los datos reales que nos permitirán ver cómo se ajusta el modelo.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>p_gompertz_fit <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(gr_all_long, <span class="fu">aes</span>(<span class="at">x =</span> Tiempo, <span class="at">y =</span> OD600, <span class="at">color =</span> replica)) <span class="sc">+</span></span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="fl">1.8</span>, <span class="at">alpha =</span> <span class="fl">0.8</span>) <span class="sc">+</span></span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">data =</span> gompertz_preds, <span class="fu">aes</span>(<span class="at">y =</span> OD600_pred), <span class="at">linewidth =</span> <span class="fl">0.8</span>) <span class="sc">+</span></span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_grid</span>(Condition <span class="sc">~</span> Cepa) <span class="sc">+</span></span>
+<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb25-6"><a href="#cb25-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"Gompertz model fit across strains, conditions, and replicates"</span>,</span>
+<span id="cb25-7"><a href="#cb25-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Time"</span>,</span>
+<span id="cb25-8"><a href="#cb25-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"OD600"</span></span>
+<span id="cb25-9"><a href="#cb25-9" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb25-10"><a href="#cb25-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_bw</span>()</span>
+<span id="cb25-11"><a href="#cb25-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-12"><a href="#cb25-12" aria-hidden="true" tabindex="-1"></a><span class="fu">ggsave</span>(<span class="st">"results/gompertz_model_fit.png"</span>, <span class="at">plot =</span> p_gompertz_fit, <span class="at">width =</span> <span class="dv">9</span>, <span class="at">height =</span> <span class="fl">5.5</span>)</span>
+<span id="cb25-13"><a href="#cb25-13" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(p_gompertz_fit)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="Group8_HTML_P4_files/figure-html/unnamed-chunk-11-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Finalmente, calcularemos y representaremos los residuos del modelo.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>gompertz_resids <span class="ot">&lt;-</span> gompertz_fits <span class="sc">%&gt;%</span></span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rowwise</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">res_df =</span> <span class="fu">list</span>(<span class="fu">data.frame</span>(</span>
+<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a>      <span class="at">fitted =</span> <span class="fu">fitted</span>(model),</span>
+<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a>      <span class="at">resid  =</span> <span class="fu">residuals</span>(model)</span>
+<span id="cb26-7"><a href="#cb26-7" aria-hidden="true" tabindex="-1"></a>    ))</span>
+<span id="cb26-8"><a href="#cb26-8" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
+<span id="cb26-9"><a href="#cb26-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb26-10"><a href="#cb26-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(Condition, Cepa, replica, res_df) <span class="sc">%&gt;%</span></span>
+<span id="cb26-11"><a href="#cb26-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">unnest</span>(res_df)</span>
+<span id="cb26-12"><a href="#cb26-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-13"><a href="#cb26-13" aria-hidden="true" tabindex="-1"></a>p_gompertz_resids <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(gompertz_resids, <span class="fu">aes</span>(<span class="at">x =</span> fitted, <span class="at">y =</span> resid)) <span class="sc">+</span></span>
+<span id="cb26-14"><a href="#cb26-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="dv">0</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">color =</span> <span class="st">"red"</span>) <span class="sc">+</span></span>
+<span id="cb26-15"><a href="#cb26-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">alpha =</span> <span class="fl">0.7</span>) <span class="sc">+</span></span>
+<span id="cb26-16"><a href="#cb26-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_grid</span>(Condition <span class="sc">~</span> Cepa) <span class="sc">+</span></span>
+<span id="cb26-17"><a href="#cb26-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb26-18"><a href="#cb26-18" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"Gompertz model residuals vs. fitted values"</span>,</span>
+<span id="cb26-19"><a href="#cb26-19" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Fitted OD600"</span>,</span>
+<span id="cb26-20"><a href="#cb26-20" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Residuals"</span></span>
+<span id="cb26-21"><a href="#cb26-21" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb26-22"><a href="#cb26-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_bw</span>()</span>
+<span id="cb26-23"><a href="#cb26-23" aria-hidden="true" tabindex="-1"></a><span class="fu">ggsave</span>(<span class="st">"results/gompertz_residuals.png"</span>, <span class="at">plot =</span> p_gompertz_resids, <span class="at">width =</span> <span class="dv">9</span>, <span class="at">height =</span> <span class="fl">5.5</span>)</span>
+<span id="cb26-24"><a href="#cb26-24" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(p_gompertz_resids)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="Group8_HTML_P4_files/figure-html/unnamed-chunk-12-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="modelo-logístico" class="level4">
+<h4 class="anchored" data-anchor-id="modelo-logístico">Modelo logístico</h4>
+<p>A continuación, ajustaremos un modelo logístico con nlsLM() para tener otra alternativa sigmoidea frente a Gompertz. A diferencia de Gompertz (asimétrico), la curva logística es simétrica respecto a su punto de inflexión (xmid), donde alcanza la mitad de su asíntota (Asym.)</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>logistic_fits <span class="ot">&lt;-</span> gr_all_long <span class="sc">%&gt;%</span></span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(Condition, Cepa, replica) <span class="sc">%&gt;%</span></span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">model =</span> <span class="fu">list</span>({</span>
+<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a>      <span class="co"># Cogemos los datos del subgrupo actual (una condición, una cepa y una réplica)</span></span>
+<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a>      df_sub <span class="ot">&lt;-</span> <span class="fu">pick</span>(Tiempo, OD600)</span>
+<span id="cb27-7"><a href="#cb27-7" aria-hidden="true" tabindex="-1"></a>      </span>
+<span id="cb27-8"><a href="#cb27-8" aria-hidden="true" tabindex="-1"></a>      <span class="co"># Calculamos valores iniciales razonables para Asym, xmid y scal</span></span>
+<span id="cb27-9"><a href="#cb27-9" aria-hidden="true" tabindex="-1"></a>      max_od     <span class="ot">&lt;-</span> <span class="fu">max</span>(df_sub<span class="sc">$</span>OD600, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb27-10"><a href="#cb27-10" aria-hidden="true" tabindex="-1"></a>      asym_start <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(<span class="fu">is.finite</span>(max_od) <span class="sc">&amp;&amp;</span> max_od <span class="sc">&gt;</span> <span class="dv">0</span>, max_od <span class="sc">*</span> <span class="fl">1.05</span>, <span class="dv">1</span>)</span>
+<span id="cb27-11"><a href="#cb27-11" aria-hidden="true" tabindex="-1"></a>      half_od    <span class="ot">&lt;-</span> asym_start <span class="sc">/</span> <span class="dv">2</span></span>
+<span id="cb27-12"><a href="#cb27-12" aria-hidden="true" tabindex="-1"></a>      xmid_start <span class="ot">&lt;-</span> df_sub<span class="sc">$</span>Tiempo[<span class="fu">which.min</span>(<span class="fu">abs</span>(df_sub<span class="sc">$</span>OD600 <span class="sc">-</span> half_od))]</span>
+<span id="cb27-13"><a href="#cb27-13" aria-hidden="true" tabindex="-1"></a>      <span class="cf">if</span> (<span class="fu">length</span>(xmid_start) <span class="sc">==</span> <span class="dv">0</span> <span class="sc">||</span> <span class="fu">is.na</span>(xmid_start)) {</span>
+<span id="cb27-14"><a href="#cb27-14" aria-hidden="true" tabindex="-1"></a>        xmid_start <span class="ot">&lt;-</span> <span class="fu">median</span>(df_sub<span class="sc">$</span>Tiempo, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb27-15"><a href="#cb27-15" aria-hidden="true" tabindex="-1"></a>      }</span>
+<span id="cb27-16"><a href="#cb27-16" aria-hidden="true" tabindex="-1"></a>      scal_start <span class="ot">&lt;-</span> <span class="fl">0.5</span></span>
+<span id="cb27-17"><a href="#cb27-17" aria-hidden="true" tabindex="-1"></a>      </span>
+<span id="cb27-18"><a href="#cb27-18" aria-hidden="true" tabindex="-1"></a>      <span class="co"># Ajusta el modelo logístico mediante mínimos cuadrados no lineales</span></span>
+<span id="cb27-19"><a href="#cb27-19" aria-hidden="true" tabindex="-1"></a>      <span class="fu">nlsLM</span>(</span>
+<span id="cb27-20"><a href="#cb27-20" aria-hidden="true" tabindex="-1"></a>        OD600 <span class="sc">~</span> Asym <span class="sc">/</span> (<span class="dv">1</span> <span class="sc">+</span> <span class="fu">exp</span>((xmid <span class="sc">-</span> Tiempo) <span class="sc">/</span> scal)),</span>
+<span id="cb27-21"><a href="#cb27-21" aria-hidden="true" tabindex="-1"></a>        <span class="at">data =</span> df_sub,</span>
+<span id="cb27-22"><a href="#cb27-22" aria-hidden="true" tabindex="-1"></a>        <span class="at">start =</span> <span class="fu">list</span>(<span class="at">Asym =</span> asym_start, <span class="at">xmid =</span> xmid_start, <span class="at">scal =</span> scal_start),</span>
+<span id="cb27-23"><a href="#cb27-23" aria-hidden="true" tabindex="-1"></a>        <span class="at">lower =</span> <span class="fu">c</span>(<span class="at">Asym =</span> <span class="dv">0</span>, <span class="at">xmid =</span> <span class="sc">-</span><span class="cn">Inf</span>, <span class="at">scal =</span> <span class="fl">1e-4</span>),</span>
+<span id="cb27-24"><a href="#cb27-24" aria-hidden="true" tabindex="-1"></a>        <span class="at">control =</span> <span class="fu">nls.lm.control</span>(<span class="at">maxiter =</span> <span class="dv">500</span>)</span>
+<span id="cb27-25"><a href="#cb27-25" aria-hidden="true" tabindex="-1"></a>      )</span>
+<span id="cb27-26"><a href="#cb27-26" aria-hidden="true" tabindex="-1"></a>    }),</span>
+<span id="cb27-27"><a href="#cb27-27" aria-hidden="true" tabindex="-1"></a>    <span class="at">.groups =</span> <span class="st">"drop"</span></span>
+<span id="cb27-28"><a href="#cb27-28" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
+<span id="cb27-29"><a href="#cb27-29" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb27-30"><a href="#cb27-30" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Extraemos parámetros estimados y métricas AIC y RMSE</span></span>
+<span id="cb27-31"><a href="#cb27-31" aria-hidden="true" tabindex="-1"></a>    <span class="at">Asym =</span> <span class="fu">sapply</span>(model, <span class="cf">function</span>(m) <span class="fu">coef</span>(m)[[<span class="st">"Asym"</span>]]),</span>
+<span id="cb27-32"><a href="#cb27-32" aria-hidden="true" tabindex="-1"></a>    <span class="at">xmid =</span> <span class="fu">sapply</span>(model, <span class="cf">function</span>(m) <span class="fu">coef</span>(m)[[<span class="st">"xmid"</span>]]),</span>
+<span id="cb27-33"><a href="#cb27-33" aria-hidden="true" tabindex="-1"></a>    <span class="at">scal =</span> <span class="fu">sapply</span>(model, <span class="cf">function</span>(m) <span class="fu">coef</span>(m)[[<span class="st">"scal"</span>]]),</span>
+<span id="cb27-34"><a href="#cb27-34" aria-hidden="true" tabindex="-1"></a>    <span class="at">aic  =</span> <span class="fu">sapply</span>(model, AIC),</span>
+<span id="cb27-35"><a href="#cb27-35" aria-hidden="true" tabindex="-1"></a>    <span class="at">rmse =</span> <span class="fu">sapply</span>(model, <span class="cf">function</span>(m) <span class="fu">sqrt</span>(<span class="fu">mean</span>(<span class="fu">residuals</span>(m)<span class="sc">^</span><span class="dv">2</span>)))</span>
+<span id="cb27-36"><a href="#cb27-36" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb27-37"><a href="#cb27-37" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-38"><a href="#cb27-38" aria-hidden="true" tabindex="-1"></a><span class="co"># Creamos una tabla limpia con los parámetros y métricas del modelo logístico</span></span>
+<span id="cb27-39"><a href="#cb27-39" aria-hidden="true" tabindex="-1"></a>logistic_params <span class="ot">&lt;-</span> logistic_fits <span class="sc">%&gt;%</span></span>
+<span id="cb27-40"><a href="#cb27-40" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(Condition, Cepa, replica, Asym, xmid, scal, aic, rmse)</span>
+<span id="cb27-41"><a href="#cb27-41" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(logistic_params)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 24 × 8
+   Condition      Cepa           replica  Asym  xmid  scal   aic   rmse
+   &lt;chr&gt;          &lt;fct&gt;          &lt;fct&gt;   &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt;  &lt;dbl&gt;
+ 1 With Arabinose WT             5        3.45  4.34 1.08  -17.0 0.0778
+ 2 With Arabinose WT             6        3.08  4.95 1.15  -28.5 0.0529
+ 3 With Arabinose WT             7        3.09  4.96 1.15  -29.4 0.0510
+ 4 With Arabinose WT             8        3.22  4.42 0.978 -12.6 0.103 
+ 5 With Arabinose ΔpiPolB        5        2.37  5.23 1.02  -27.1 0.0561
+ 6 With Arabinose ΔpiPolB        6        2.55  5.08 0.922 -24.5 0.0624
+ 7 With Arabinose ΔpiPolB        7        2.40  5.00 0.857 -28.0 0.0540
+ 8 With Arabinose ΔpiPolB        8        2.40  5.26 1.02  -30.6 0.0485
+ 9 With Arabinose ΔpiPolB+piPolB 5        3.21  4.27 1.16  -16.7 0.0788
+10 With Arabinose ΔpiPolB+piPolB 6        2.91  5.34 0.966 -29.9 0.0499
+# ℹ 14 more rows</code></pre>
+</div>
+</div>
+<p>Generamos 100 puntos de tiempo equiespaciados para dibujar las líneas predichas directamente por el modelo logístico sobre los datos observados:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>logistic_preds <span class="ot">&lt;-</span> logistic_fits <span class="sc">%&gt;%</span></span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rowwise</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">pred_df =</span> <span class="fu">list</span>({</span>
+<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a>      t_grid <span class="ot">&lt;-</span> <span class="fu">seq</span>(<span class="fu">min</span>(gr_all_long<span class="sc">$</span>Tiempo), <span class="fu">max</span>(gr_all_long<span class="sc">$</span>Tiempo), <span class="at">length.out =</span> <span class="dv">100</span>)</span>
+<span id="cb29-6"><a href="#cb29-6" aria-hidden="true" tabindex="-1"></a>      <span class="fu">data.frame</span>(</span>
+<span id="cb29-7"><a href="#cb29-7" aria-hidden="true" tabindex="-1"></a>        <span class="at">Tiempo =</span> t_grid,</span>
+<span id="cb29-8"><a href="#cb29-8" aria-hidden="true" tabindex="-1"></a>        <span class="at">OD600_pred =</span> <span class="fu">predict</span>(model, <span class="at">newdata =</span> <span class="fu">data.frame</span>(<span class="at">Tiempo =</span> t_grid))</span>
+<span id="cb29-9"><a href="#cb29-9" aria-hidden="true" tabindex="-1"></a>      )</span>
+<span id="cb29-10"><a href="#cb29-10" aria-hidden="true" tabindex="-1"></a>    })</span>
+<span id="cb29-11"><a href="#cb29-11" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
+<span id="cb29-12"><a href="#cb29-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb29-13"><a href="#cb29-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(Condition, Cepa, replica, pred_df) <span class="sc">%&gt;%</span></span>
+<span id="cb29-14"><a href="#cb29-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">unnest</span>(pred_df)</span>
+<span id="cb29-15"><a href="#cb29-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-16"><a href="#cb29-16" aria-hidden="true" tabindex="-1"></a>p_logistic_fit <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(gr_all_long, <span class="fu">aes</span>(<span class="at">x =</span> Tiempo, <span class="at">y =</span> OD600, <span class="at">color =</span> replica)) <span class="sc">+</span></span>
+<span id="cb29-17"><a href="#cb29-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="fl">1.8</span>, <span class="at">alpha =</span> <span class="fl">0.8</span>) <span class="sc">+</span></span>
+<span id="cb29-18"><a href="#cb29-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">data =</span> logistic_preds, <span class="fu">aes</span>(<span class="at">y =</span> OD600_pred), <span class="at">linewidth =</span> <span class="fl">0.8</span>) <span class="sc">+</span></span>
+<span id="cb29-19"><a href="#cb29-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_grid</span>(Condition <span class="sc">~</span> Cepa) <span class="sc">+</span></span>
+<span id="cb29-20"><a href="#cb29-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb29-21"><a href="#cb29-21" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"Logistic model fit across strains, conditions, and replicates"</span>,</span>
+<span id="cb29-22"><a href="#cb29-22" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Time"</span>,</span>
+<span id="cb29-23"><a href="#cb29-23" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"OD600"</span></span>
+<span id="cb29-24"><a href="#cb29-24" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb29-25"><a href="#cb29-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_bw</span>()</span>
+<span id="cb29-26"><a href="#cb29-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-27"><a href="#cb29-27" aria-hidden="true" tabindex="-1"></a><span class="fu">ggsave</span>(<span class="st">"results/logistic_model_fit.png"</span>, <span class="at">plot =</span> p_logistic_fit, <span class="at">width =</span> <span class="dv">9</span>, <span class="at">height =</span> <span class="fl">5.5</span>)</span>
+<span id="cb29-28"><a href="#cb29-28" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(p_logistic_fit)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="Group8_HTML_P4_files/figure-html/unnamed-chunk-14-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Calculamos y representamos los residuos del modelo logístico frente a sus valores ajustados para verificar la calidad del ajuste:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>logistic_resids <span class="ot">&lt;-</span> logistic_fits <span class="sc">%&gt;%</span></span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rowwise</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">res_df =</span> <span class="fu">list</span>(<span class="fu">data.frame</span>(</span>
+<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a>      <span class="at">fitted =</span> <span class="fu">fitted</span>(model),</span>
+<span id="cb30-6"><a href="#cb30-6" aria-hidden="true" tabindex="-1"></a>      <span class="at">resid  =</span> <span class="fu">residuals</span>(model)</span>
+<span id="cb30-7"><a href="#cb30-7" aria-hidden="true" tabindex="-1"></a>    ))</span>
+<span id="cb30-8"><a href="#cb30-8" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
+<span id="cb30-9"><a href="#cb30-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb30-10"><a href="#cb30-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(Condition, Cepa, replica, res_df) <span class="sc">%&gt;%</span></span>
+<span id="cb30-11"><a href="#cb30-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">unnest</span>(res_df)</span>
+<span id="cb30-12"><a href="#cb30-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb30-13"><a href="#cb30-13" aria-hidden="true" tabindex="-1"></a>p_logistic_resids <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(logistic_resids, <span class="fu">aes</span>(<span class="at">x =</span> fitted, <span class="at">y =</span> resid)) <span class="sc">+</span></span>
+<span id="cb30-14"><a href="#cb30-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="dv">0</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">color =</span> <span class="st">"red"</span>) <span class="sc">+</span></span>
+<span id="cb30-15"><a href="#cb30-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">alpha =</span> <span class="fl">0.7</span>) <span class="sc">+</span></span>
+<span id="cb30-16"><a href="#cb30-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_grid</span>(Condition <span class="sc">~</span> Cepa) <span class="sc">+</span></span>
+<span id="cb30-17"><a href="#cb30-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb30-18"><a href="#cb30-18" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"Logistic model residuals vs. fitted values"</span>,</span>
+<span id="cb30-19"><a href="#cb30-19" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Fitted OD600"</span>,</span>
+<span id="cb30-20"><a href="#cb30-20" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Residuals"</span></span>
+<span id="cb30-21"><a href="#cb30-21" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb30-22"><a href="#cb30-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_bw</span>()</span>
+<span id="cb30-23"><a href="#cb30-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb30-24"><a href="#cb30-24" aria-hidden="true" tabindex="-1"></a><span class="fu">ggsave</span>(<span class="st">"results/logistic_residuals.png"</span>, <span class="at">plot =</span> p_logistic_resids, <span class="at">width =</span> <span class="dv">9</span>, <span class="at">height =</span> <span class="fl">5.5</span>)</span>
+<span id="cb30-25"><a href="#cb30-25" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(p_logistic_resids)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="Group8_HTML_P4_files/figure-html/unnamed-chunk-15-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="comparación-ente-gompertz-y-logístico" class="level4">
+<h4 class="anchored" data-anchor-id="comparación-ente-gompertz-y-logístico">Comparación ente Gompertz y Logístico</h4>
+<p>Para seleccionar el modelo que mejor describe el crecimiento de E.coli en nuestros datos, comparamos el AIC medio y el RMSE medio de ambos ajustes:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a>model_comparison <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(</span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>  gompertz_params <span class="sc">%&gt;%</span> <span class="fu">mutate</span>(<span class="at">Model =</span> <span class="st">"Gompertz"</span>) <span class="sc">%&gt;%</span> <span class="fu">select</span>(Model, Condition, Cepa, replica, aic, rmse),</span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>  logistic_params <span class="sc">%&gt;%</span> <span class="fu">mutate</span>(<span class="at">Model =</span> <span class="st">"Logistic"</span>) <span class="sc">%&gt;%</span> <span class="fu">select</span>(Model, Condition, Cepa, replica, aic, rmse)</span>
+<span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a>) <span class="sc">%&gt;%</span></span>
+<span id="cb31-5"><a href="#cb31-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(Model) <span class="sc">%&gt;%</span></span>
+<span id="cb31-6"><a href="#cb31-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb31-7"><a href="#cb31-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">mean_AIC  =</span> <span class="fu">mean</span>(aic, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb31-8"><a href="#cb31-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">mean_RMSE =</span> <span class="fu">mean</span>(rmse, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb31-9"><a href="#cb31-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">.groups =</span> <span class="st">"drop"</span></span>
+<span id="cb31-10"><a href="#cb31-10" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb31-11"><a href="#cb31-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb31-12"><a href="#cb31-12" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(model_comparison)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 2 × 3
+  Model    mean_AIC mean_RMSE
+  &lt;chr&gt;       &lt;dbl&gt;     &lt;dbl&gt;
+1 Gompertz    -17.8    0.0825
+2 Logistic    -23.4    0.0649</code></pre>
+</div>
+</div>
+<p>Al compararlos, podemos observar que el modelo logístico obtiene valores medios más bajos tanto en AIC como en RMSE.</p>
+</section>
+</section>
+<section id="análisis-de-parámetros-y-comparaciones-estadísticas" class="level3">
+<h3 class="anchored" data-anchor-id="análisis-de-parámetros-y-comparaciones-estadísticas">Análisis de parámetros y comparaciones estadísticas</h3>
+<p>Una vez seleccionado el modelo logístico como el que mejor describe nuestras curvas de crecimiento, analizaremos sus parámetros principales (Asym, xmid y scal) para evaluar el efecto de la ausencia de ‘piPolB’ y su rescate mediante inducción con arabinosa.</p>
+<ol type="1">
+<li><strong>Cálculo de parámetros derivados (‘𝜇_max’ y ‘doubling_time’)</strong></li>
+</ol>
+<p>A partir del parámetro `scal` estimado por el modelo logístico para cada réplica, calculamos dos parámetros: la tasa máxima de crecimiento (`mu_max = 1 / scal`) y el tiempo de duplicación (`doubling_time = log(2) * scal`).</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>logistic_analysis <span class="ot">&lt;-</span> logistic_params <span class="sc">%&gt;%</span></span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">mu_max        =</span> <span class="dv">1</span> <span class="sc">/</span> scal,</span>
+<span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">doubling_time =</span> <span class="fu">log</span>(<span class="dv">2</span>) <span class="sc">*</span> scal</span>
+<span id="cb33-5"><a href="#cb33-5" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb33-6"><a href="#cb33-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-7"><a href="#cb33-7" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(logistic_analysis)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 24 × 10
+   Condition   Cepa  replica  Asym  xmid  scal   aic   rmse mu_max doubling_time
+   &lt;chr&gt;       &lt;fct&gt; &lt;fct&gt;   &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt;  &lt;dbl&gt;  &lt;dbl&gt;         &lt;dbl&gt;
+ 1 With Arabi… WT    5        3.45  4.34 1.08  -17.0 0.0778  0.925         0.749
+ 2 With Arabi… WT    6        3.08  4.95 1.15  -28.5 0.0529  0.867         0.799
+ 3 With Arabi… WT    7        3.09  4.96 1.15  -29.4 0.0510  0.869         0.798
+ 4 With Arabi… WT    8        3.22  4.42 0.978 -12.6 0.103   1.02          0.678
+ 5 With Arabi… ΔpiP… 5        2.37  5.23 1.02  -27.1 0.0561  0.983         0.705
+ 6 With Arabi… ΔpiP… 6        2.55  5.08 0.922 -24.5 0.0624  1.08          0.639
+ 7 With Arabi… ΔpiP… 7        2.40  5.00 0.857 -28.0 0.0540  1.17          0.594
+ 8 With Arabi… ΔpiP… 8        2.40  5.26 1.02  -30.6 0.0485  0.983         0.705
+ 9 With Arabi… ΔpiP… 5        3.21  4.27 1.16  -16.7 0.0788  0.860         0.806
+10 With Arabi… ΔpiP… 6        2.91  5.34 0.966 -29.9 0.0499  1.04          0.670
+# ℹ 14 more rows</code></pre>
+</div>
+</div>
+<ol start="2" type="1">
+<li><strong>Resumen estadístico por condición y cepa</strong></li>
+</ol>
+<p>Agrupamos los resultados por Condition y Cepa para obtener la media y la desviación estándar de Asym (crecimiento máximo), xmid (tiempo al punto medio) y doubling_time (tiempo de duplicación).</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb35"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a>task4_summary <span class="ot">&lt;-</span> logistic_analysis <span class="sc">%&gt;%</span></span>
+<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(Condition, Cepa) <span class="sc">%&gt;%</span></span>
+<span id="cb35-3"><a href="#cb35-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb35-4"><a href="#cb35-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">mean_Asym =</span> <span class="fu">mean</span>(Asym, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb35-5"><a href="#cb35-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">sd_Asym   =</span> <span class="fu">sd</span>(Asym, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb35-6"><a href="#cb35-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">mean_xmid =</span> <span class="fu">mean</span>(xmid, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb35-7"><a href="#cb35-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">sd_xmid   =</span> <span class="fu">sd</span>(xmid, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb35-8"><a href="#cb35-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">mean_td   =</span> <span class="fu">mean</span>(doubling_time, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb35-9"><a href="#cb35-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">sd_td     =</span> <span class="fu">sd</span>(doubling_time, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb35-10"><a href="#cb35-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">.groups   =</span> <span class="st">"drop"</span></span>
+<span id="cb35-11"><a href="#cb35-11" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb35-12"><a href="#cb35-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb35-13"><a href="#cb35-13" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(task4_summary)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 6 × 8
+  Condition         Cepa      mean_Asym sd_Asym mean_xmid sd_xmid mean_td  sd_td
+  &lt;chr&gt;             &lt;fct&gt;         &lt;dbl&gt;   &lt;dbl&gt;     &lt;dbl&gt;   &lt;dbl&gt;   &lt;dbl&gt;  &lt;dbl&gt;
+1 With Arabinose    WT             3.21  0.172       4.67  0.333    0.756 0.0570
+2 With Arabinose    ΔpiPolB        2.43  0.0807      5.14  0.124    0.661 0.0542
+3 With Arabinose    ΔpiPolB+…      3.07  0.252       4.80  0.582    0.713 0.0753
+4 Without Arabinose WT             3.31  0.173       4.50  0.361    0.766 0.0647
+5 Without Arabinose ΔpiPolB        2.46  0.140       5.19  0.104    0.690 0.0430
+6 Without Arabinose ΔpiPolB+…      2.50  0.134       5.18  0.0985   0.676 0.0538</code></pre>
+</div>
+</div>
+<ol start="3" type="1">
+<li><strong>Visualización de los resultados mediante boxplots</strong></li>
+</ol>
+<p>Representamos la distribución de cada parámetro entre las tres cepas (WT, 𝚫piPolB, 𝚫piPolB+piPolB) y las dos condiciones (Without Arabinose y With Arabinose) para observar visualmente las diferencias y la dispersión entre réplicas.</p>
+<p>3.1 Crecimiento máximo (Asym)</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb37"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a>p_asym_box <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(logistic_analysis, <span class="fu">aes</span>(<span class="at">x =</span> Cepa, <span class="at">y =</span> Asym, <span class="at">fill =</span> Condition)) <span class="sc">+</span></span>
+<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_boxplot</span>() <span class="sc">+</span></span>
+<span id="cb37-3"><a href="#cb37-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb37-4"><a href="#cb37-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"Maximum growth (Asym) by strain and condition"</span>,</span>
+<span id="cb37-5"><a href="#cb37-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Strain"</span>,</span>
+<span id="cb37-6"><a href="#cb37-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Asym (OD600)"</span></span>
+<span id="cb37-7"><a href="#cb37-7" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb37-8"><a href="#cb37-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_bw</span>()</span>
+<span id="cb37-9"><a href="#cb37-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb37-10"><a href="#cb37-10" aria-hidden="true" tabindex="-1"></a><span class="fu">ggsave</span>(<span class="st">"results/boxplot_asym.png"</span>, <span class="at">plot =</span> p_asym_box, <span class="at">width =</span> <span class="dv">8</span>, <span class="at">height =</span> <span class="dv">5</span>)</span>
+<span id="cb37-11"><a href="#cb37-11" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(p_asym_box)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="Group8_HTML_P4_files/figure-html/unnamed-chunk-19-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>3.2 Tiempo en el punto medio (xmid)</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb38"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a>p_xmid_box <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(logistic_analysis, <span class="fu">aes</span>(<span class="at">x =</span> Cepa, <span class="at">y =</span> xmid, <span class="at">fill =</span> Condition)) <span class="sc">+</span></span>
+<span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_boxplot</span>() <span class="sc">+</span></span>
+<span id="cb38-3"><a href="#cb38-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb38-4"><a href="#cb38-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"Midpoint time (xmid) by strain and condition"</span>,</span>
+<span id="cb38-5"><a href="#cb38-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Strain"</span>,</span>
+<span id="cb38-6"><a href="#cb38-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"xmid (hours)"</span></span>
+<span id="cb38-7"><a href="#cb38-7" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb38-8"><a href="#cb38-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_bw</span>()</span>
+<span id="cb38-9"><a href="#cb38-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb38-10"><a href="#cb38-10" aria-hidden="true" tabindex="-1"></a><span class="fu">ggsave</span>(<span class="st">"results/boxplot_xmid.png"</span>, <span class="at">plot =</span> p_xmid_box, <span class="at">width =</span> <span class="dv">8</span>, <span class="at">height =</span> <span class="dv">5</span>)</span>
+<span id="cb38-11"><a href="#cb38-11" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(p_xmid_box)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="Group8_HTML_P4_files/figure-html/unnamed-chunk-20-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>3.3 Tiempo de duplicación (doubling_time)</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb39"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a>p_td_box <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(logistic_analysis, <span class="fu">aes</span>(<span class="at">x =</span> Cepa, <span class="at">y =</span> doubling_time, <span class="at">fill =</span> Condition)) <span class="sc">+</span></span>
+<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_boxplot</span>() <span class="sc">+</span></span>
+<span id="cb39-3"><a href="#cb39-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb39-4"><a href="#cb39-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"Doubling time by strain and condition"</span>,</span>
+<span id="cb39-5"><a href="#cb39-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Strain"</span>,</span>
+<span id="cb39-6"><a href="#cb39-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Doubling time (hours)"</span></span>
+<span id="cb39-7"><a href="#cb39-7" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb39-8"><a href="#cb39-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_bw</span>()</span>
+<span id="cb39-9"><a href="#cb39-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb39-10"><a href="#cb39-10" aria-hidden="true" tabindex="-1"></a><span class="fu">ggsave</span>(<span class="st">"results/boxplot_doubling_time.png"</span>, <span class="at">plot =</span> p_td_box, <span class="at">width =</span> <span class="dv">8</span>, <span class="at">height =</span> <span class="dv">5</span>)</span>
+<span id="cb39-11"><a href="#cb39-11" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(p_td_box)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="Group8_HTML_P4_files/figure-html/unnamed-chunk-21-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<ol start="4" type="1">
+<li><strong>Comparación entre cepas dentro de cada condición (ANOVA y Tukey HSD)</strong></li>
+</ol>
+<p>Separamos los datos en dos subconjuntos (Without Arabinose y With Arabinose) y aplicamos un <strong>ANOVA de un factor</strong> (aov()) seguido de la prueba post-hoc <strong>Tukey HSD</strong> (TurkeyHSD()) para identificar qué pares de cepas presentan diferencias estadísticamente significativas (p&lt;0.05).</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb40"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a>sin_ara <span class="ot">&lt;-</span> logistic_analysis <span class="sc">%&gt;%</span> <span class="fu">filter</span>(Condition <span class="sc">==</span> <span class="st">"Without Arabinose"</span>)</span>
+<span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a>con_ara <span class="ot">&lt;-</span> logistic_analysis <span class="sc">%&gt;%</span> <span class="fu">filter</span>(Condition <span class="sc">==</span> <span class="st">"With Arabinose"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>4.1 Comparación de cepas sin arabinosa</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb41"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Asym sin arabinosa</span></span>
+<span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a>aov_asym_sin <span class="ot">&lt;-</span> <span class="fu">aov</span>(Asym <span class="sc">~</span> Cepa, <span class="at">data =</span> sin_ara)</span>
+<span id="cb41-3"><a href="#cb41-3" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(aov_asym_sin)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>            Df Sum Sq Mean Sq F value   Pr(&gt;F)    
+Cepa         2 1.8265  0.9132   40.76 3.08e-05 ***
+Residuals    9 0.2016  0.0224                     
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb43"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a><span class="fu">TukeyHSD</span>(aov_asym_sin)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  Tukey multiple comparisons of means
+    95% family-wise confidence level
+
+Fit: aov(formula = Asym ~ Cepa, data = sin_ara)
+
+$Cepa
+                              diff        lwr        upr     p adj
+ΔpiPolB-WT             -0.84993671 -1.1454452 -0.5544283 0.0000571
+ΔpiPolB+piPolB-WT      -0.80330088 -1.0988093 -0.5077924 0.0000892
+ΔpiPolB+piPolB-ΔpiPolB  0.04663583 -0.2488726  0.3421443 0.8996631</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb45"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a><span class="co"># xmid sin arabinosa</span></span>
+<span id="cb45-2"><a href="#cb45-2" aria-hidden="true" tabindex="-1"></a>aov_xmid_sin <span class="ot">&lt;-</span> <span class="fu">aov</span>(xmid <span class="sc">~</span> Cepa, <span class="at">data =</span> sin_ara)</span>
+<span id="cb45-3"><a href="#cb45-3" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(aov_xmid_sin)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>            Df Sum Sq Mean Sq F value  Pr(&gt;F)   
+Cepa         2 1.2464  0.6232   12.41 0.00259 **
+Residuals    9 0.4519  0.0502                   
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb47"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a><span class="fu">TukeyHSD</span>(aov_xmid_sin)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  Tukey multiple comparisons of means
+    95% family-wise confidence level
+
+Fit: aov(formula = xmid ~ Cepa, data = sin_ara)
+
+$Cepa
+                               diff        lwr      upr     p adj
+ΔpiPolB-WT              0.687853593  0.2454438 1.130263 0.0047839
+ΔpiPolB+piPolB-WT       0.679427806  0.2370180 1.121838 0.0051643
+ΔpiPolB+piPolB-ΔpiPolB -0.008425787 -0.4508356 0.433984 0.9984426</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb49"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a><span class="co"># doubling_time sin arabinosa</span></span>
+<span id="cb49-2"><a href="#cb49-2" aria-hidden="true" tabindex="-1"></a>aov_td_sin <span class="ot">&lt;-</span> <span class="fu">aov</span>(doubling_time <span class="sc">~</span> Cepa, <span class="at">data =</span> sin_ara)</span>
+<span id="cb49-3"><a href="#cb49-3" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(aov_td_sin)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>            Df  Sum Sq  Mean Sq F value Pr(&gt;F)  
+Cepa         2 0.01890 0.009450   3.173 0.0906 .
+Residuals    9 0.02681 0.002979                 
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb51"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a><span class="fu">TukeyHSD</span>(aov_td_sin)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  Tukey multiple comparisons of means
+    95% family-wise confidence level
+
+Fit: aov(formula = doubling_time ~ Cepa, data = sin_ara)
+
+$Cepa
+                              diff        lwr        upr     p adj
+ΔpiPolB-WT             -0.07611431 -0.1838601 0.03163144 0.1747454
+ΔpiPolB+piPolB-WT      -0.09042636 -0.1981721 0.01731940 0.1002122
+ΔpiPolB+piPolB-ΔpiPolB -0.01431205 -0.1220578 0.09343371 0.9275829</code></pre>
+</div>
+</div>
+<p>4.2 Comparación de cepas con arabinosa</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb53"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb53-1"><a href="#cb53-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Asym con arabinosa</span></span>
+<span id="cb53-2"><a href="#cb53-2" aria-hidden="true" tabindex="-1"></a>aov_asym_con <span class="ot">&lt;-</span> <span class="fu">aov</span>(Asym <span class="sc">~</span> Cepa, <span class="at">data =</span> con_ara)</span>
+<span id="cb53-3"><a href="#cb53-3" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(aov_asym_con)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>            Df Sum Sq Mean Sq F value  Pr(&gt;F)    
+Cepa         2 1.3913  0.6956   20.97 0.00041 ***
+Residuals    9 0.2986  0.0332                    
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb55"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb55-1"><a href="#cb55-1" aria-hidden="true" tabindex="-1"></a><span class="fu">TukeyHSD</span>(aov_asym_con)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  Tukey multiple comparisons of means
+    95% family-wise confidence level
+
+Fit: aov(formula = Asym ~ Cepa, data = con_ara)
+
+$Cepa
+                             diff        lwr        upr     p adj
+ΔpiPolB-WT             -0.7806904 -1.1403017 -0.4210791 0.0004928
+ΔpiPolB+piPolB-WT      -0.1361406 -0.4957519  0.2234707 0.5621750
+ΔpiPolB+piPolB-ΔpiPolB  0.6445498  0.2849386  1.0041611 0.0019006</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb57"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb57-1"><a href="#cb57-1" aria-hidden="true" tabindex="-1"></a><span class="co"># xmid con arabinosa</span></span>
+<span id="cb57-2"><a href="#cb57-2" aria-hidden="true" tabindex="-1"></a>aov_xmid_con <span class="ot">&lt;-</span> <span class="fu">aov</span>(xmid <span class="sc">~</span> Cepa, <span class="at">data =</span> con_ara)</span>
+<span id="cb57-3"><a href="#cb57-3" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(aov_xmid_con)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>            Df Sum Sq Mean Sq F value Pr(&gt;F)
+Cepa         2 0.4791  0.2396   1.547  0.265
+Residuals    9 1.3942  0.1549               </code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb59"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb59-1"><a href="#cb59-1" aria-hidden="true" tabindex="-1"></a><span class="fu">TukeyHSD</span>(aov_xmid_con)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  Tukey multiple comparisons of means
+    95% family-wise confidence level
+
+Fit: aov(formula = xmid ~ Cepa, data = con_ara)
+
+$Cepa
+                             diff        lwr       upr     p adj
+ΔpiPolB-WT              0.4743176 -0.3027172 1.2513523 0.2557155
+ΔpiPolB+piPolB-WT       0.1325432 -0.6444916 0.9095780 0.8840221
+ΔpiPolB+piPolB-ΔpiPolB -0.3417744 -1.1188091 0.4352604 0.4673353</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb61"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb61-1"><a href="#cb61-1" aria-hidden="true" tabindex="-1"></a><span class="co"># doubling_time con arabinosa</span></span>
+<span id="cb61-2"><a href="#cb61-2" aria-hidden="true" tabindex="-1"></a>aov_td_con <span class="ot">&lt;-</span> <span class="fu">aov</span>(doubling_time <span class="sc">~</span> Cepa, <span class="at">data =</span> con_ara)</span>
+<span id="cb61-3"><a href="#cb61-3" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(aov_td_con)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>            Df  Sum Sq  Mean Sq F value Pr(&gt;F)
+Cepa         2 0.01816 0.009079   2.297  0.156
+Residuals    9 0.03558 0.003953               </code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb63"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb63-1"><a href="#cb63-1" aria-hidden="true" tabindex="-1"></a><span class="fu">TukeyHSD</span>(aov_td_con)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  Tukey multiple comparisons of means
+    95% family-wise confidence level
+
+Fit: aov(formula = doubling_time ~ Cepa, data = con_ara)
+
+$Cepa
+                              diff         lwr        upr     p adj
+ΔpiPolB-WT             -0.09516479 -0.21929500 0.02896543 0.1362453
+ΔpiPolB+piPolB-WT      -0.04349572 -0.16762593 0.08063449 0.6077766
+ΔpiPolB+piPolB-ΔpiPolB  0.05166907 -0.07246115 0.17579928 0.5029763</code></pre>
+</div>
+</div>
+<ol start="5" type="1">
+<li><strong>Efecto de la arabinosa dentro de cada cepa (t-test)</strong></li>
+</ol>
+<p>Por último, realizamos pruebas <strong>t de Student (t.test())</strong> comparando With Arabinose frente a Without Arabinose dentro de cada cepa por separado, con el fin de comprobar si la adición de arabinosa modifica significativamente Asym o doubling_time.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb65"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb65-1"><a href="#cb65-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Efecto de la arabinosa sobre Asym en cada cepa</span></span>
+<span id="cb65-2"><a href="#cb65-2" aria-hidden="true" tabindex="-1"></a><span class="fu">t.test</span>(Asym <span class="sc">~</span> Condition, <span class="at">data =</span> <span class="fu">subset</span>(logistic_analysis, Cepa <span class="sc">==</span> <span class="st">"WT"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Welch Two Sample t-test
+
+data:  Asym by Condition
+t = -0.77686, df = 5.9998, p-value = 0.4668
+alternative hypothesis: true difference in means between group With Arabinose and group Without Arabinose is not equal to 0
+95 percent confidence interval:
+ -0.3921869  0.2031706
+sample estimates:
+   mean in group With Arabinose mean in group Without Arabinose 
+                       3.211052                        3.305560 </code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb67"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb67-1"><a href="#cb67-1" aria-hidden="true" tabindex="-1"></a><span class="fu">t.test</span>(Asym <span class="sc">~</span> Condition, <span class="at">data =</span> <span class="fu">subset</span>(logistic_analysis, Cepa <span class="sc">==</span> <span class="st">"ΔpiPolB"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Welch Two Sample t-test
+
+data:  Asym by Condition
+t = -0.31288, df = 4.8001, p-value = 0.7675
+alternative hypothesis: true difference in means between group With Arabinose and group Without Arabinose is not equal to 0
+95 percent confidence interval:
+ -0.2354344  0.1849107
+sample estimates:
+   mean in group With Arabinose mean in group Without Arabinose 
+                       2.430361                        2.455623 </code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb69"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb69-1"><a href="#cb69-1" aria-hidden="true" tabindex="-1"></a><span class="fu">t.test</span>(Asym <span class="sc">~</span> Condition, <span class="at">data =</span> <span class="fu">subset</span>(logistic_analysis, Cepa <span class="sc">==</span> <span class="st">"ΔpiPolB+piPolB"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Welch Two Sample t-test
+
+data:  Asym by Condition
+t = 4.0124, df = 4.5634, p-value = 0.01227
+alternative hypothesis: true difference in means between group With Arabinose and group Without Arabinose is not equal to 0
+95 percent confidence interval:
+ 0.1949628 0.9503416
+sample estimates:
+   mean in group With Arabinose mean in group Without Arabinose 
+                       3.074911                        2.502259 </code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb71"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb71-1"><a href="#cb71-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Efecto de la arabinosa sobre doubling_time en cada cepa</span></span>
+<span id="cb71-2"><a href="#cb71-2" aria-hidden="true" tabindex="-1"></a><span class="fu">t.test</span>(doubling_time <span class="sc">~</span> Condition, <span class="at">data =</span> <span class="fu">subset</span>(logistic_analysis, Cepa <span class="sc">==</span> <span class="st">"WT"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Welch Two Sample t-test
+
+data:  doubling_time by Condition
+t = -0.23618, df = 5.9052, p-value = 0.8213
+alternative hypothesis: true difference in means between group With Arabinose and group Without Arabinose is not equal to 0
+95 percent confidence interval:
+ -0.11611382  0.09574428
+sample estimates:
+   mean in group With Arabinose mean in group Without Arabinose 
+                      0.7561161                       0.7663009 </code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb73"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb73-1"><a href="#cb73-1" aria-hidden="true" tabindex="-1"></a><span class="fu">t.test</span>(doubling_time <span class="sc">~</span> Condition, <span class="at">data =</span> <span class="fu">subset</span>(logistic_analysis, Cepa <span class="sc">==</span> <span class="st">"ΔpiPolB"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Welch Two Sample t-test
+
+data:  doubling_time by Condition
+t = -0.84502, df = 5.7015, p-value = 0.4321
+alternative hypothesis: true difference in means between group With Arabinose and group Without Arabinose is not equal to 0
+95 percent confidence interval:
+ -0.11497738  0.05650689
+sample estimates:
+   mean in group With Arabinose mean in group Without Arabinose 
+                      0.6609513                       0.6901866 </code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb75"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb75-1"><a href="#cb75-1" aria-hidden="true" tabindex="-1"></a><span class="fu">t.test</span>(doubling_time <span class="sc">~</span> Condition, <span class="at">data =</span> <span class="fu">subset</span>(logistic_analysis, Cepa <span class="sc">==</span> <span class="st">"ΔpiPolB+piPolB"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Welch Two Sample t-test
+
+data:  doubling_time by Condition
+t = 0.79391, df = 5.432, p-value = 0.4605
+alternative hypothesis: true difference in means between group With Arabinose and group Without Arabinose is not equal to 0
+95 percent confidence interval:
+ -0.07944258  0.15293433
+sample estimates:
+   mean in group With Arabinose mean in group Without Arabinose 
+                      0.7126204                       0.6758745 </code></pre>
+</div>
+</div>
+<ol start="6" type="1">
+<li>Comparación cuantitativa relativa entre grupos</li>
+</ol>
+<p>Calculamos las razones (<em>fold-change</em>) entre las medias de los parámetros principales para cuantificar cuántas veces aumenta o disminuye cada variable respecto a la cepa control o tras la inducción con arabinosa:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb77"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb77-1"><a href="#cb77-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Razones de Asym, xmid y doubling_time respecto a WT en cada condición</span></span>
+<span id="cb77-2"><a href="#cb77-2" aria-hidden="true" tabindex="-1"></a>rel_comparison <span class="ot">&lt;-</span> task4_summary <span class="sc">%&gt;%</span></span>
+<span id="cb77-3"><a href="#cb77-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(Condition) <span class="sc">%&gt;%</span></span>
+<span id="cb77-4"><a href="#cb77-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb77-5"><a href="#cb77-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">ratio_Asym_vs_WT =</span> mean_Asym <span class="sc">/</span> mean_Asym[Cepa <span class="sc">==</span> <span class="st">"WT"</span>],</span>
+<span id="cb77-6"><a href="#cb77-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">ratio_xmid_vs_WT =</span> mean_xmid <span class="sc">/</span> mean_xmid[Cepa <span class="sc">==</span> <span class="st">"WT"</span>],</span>
+<span id="cb77-7"><a href="#cb77-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">ratio_td_vs_WT   =</span> mean_td   <span class="sc">/</span> mean_td[Cepa <span class="sc">==</span> <span class="st">"WT"</span>]</span>
+<span id="cb77-8"><a href="#cb77-8" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
+<span id="cb77-9"><a href="#cb77-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>()</span>
+<span id="cb77-10"><a href="#cb77-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb77-11"><a href="#cb77-11" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(rel_comparison <span class="sc">%&gt;%</span> <span class="fu">select</span>(Condition, Cepa, mean_Asym, ratio_Asym_vs_WT, mean_xmid, ratio_xmid_vs_WT, mean_td, ratio_td_vs_WT))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 6 × 8
+  Condition  Cepa  mean_Asym ratio_Asym_vs_WT mean_xmid ratio_xmid_vs_WT mean_td
+  &lt;chr&gt;      &lt;fct&gt;     &lt;dbl&gt;            &lt;dbl&gt;     &lt;dbl&gt;            &lt;dbl&gt;   &lt;dbl&gt;
+1 With Arab… WT         3.21            1          4.67             1      0.756
+2 With Arab… ΔpiP…      2.43            0.757      5.14             1.10   0.661
+3 With Arab… ΔpiP…      3.07            0.958      4.80             1.03   0.713
+4 Without A… WT         3.31            1          4.50             1      0.766
+5 Without A… ΔpiP…      2.46            0.743      5.19             1.15   0.690
+6 Without A… ΔpiP…      2.50            0.757      5.18             1.15   0.676
+# ℹ 1 more variable: ratio_td_vs_WT &lt;dbl&gt;</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb79"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb79-1"><a href="#cb79-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Efecto cuantitativo de la arabinosa dentro de cada cepa (Con / Sin arabinosa)</span></span>
+<span id="cb79-2"><a href="#cb79-2" aria-hidden="true" tabindex="-1"></a>ara_effect <span class="ot">&lt;-</span> task4_summary <span class="sc">%&gt;%</span></span>
+<span id="cb79-3"><a href="#cb79-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(Condition, Cepa, mean_Asym, mean_xmid, mean_td) <span class="sc">%&gt;%</span></span>
+<span id="cb79-4"><a href="#cb79-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_wider</span>(<span class="at">names_from =</span> Condition, <span class="at">values_from =</span> <span class="fu">c</span>(mean_Asym, mean_xmid, mean_td)) <span class="sc">%&gt;%</span></span>
+<span id="cb79-5"><a href="#cb79-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb79-6"><a href="#cb79-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">fold_Asym_Ara =</span> <span class="st">`</span><span class="at">mean_Asym_With Arabinose</span><span class="st">`</span> <span class="sc">/</span> <span class="st">`</span><span class="at">mean_Asym_Without Arabinose</span><span class="st">`</span>,</span>
+<span id="cb79-7"><a href="#cb79-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">fold_td_Ara   =</span> <span class="st">`</span><span class="at">mean_td_With Arabinose</span><span class="st">`</span>   <span class="sc">/</span> <span class="st">`</span><span class="at">mean_td_Without Arabinose</span><span class="st">`</span></span>
+<span id="cb79-8"><a href="#cb79-8" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb79-9"><a href="#cb79-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb79-10"><a href="#cb79-10" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(ara_effect)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 3 × 9
+  Cepa      mean_Asym_With Arabi…¹ mean_Asym_Without Ar…² mean_xmid_With Arabi…³
+  &lt;fct&gt;                      &lt;dbl&gt;                  &lt;dbl&gt;                  &lt;dbl&gt;
+1 WT                          3.21                   3.31                   4.67
+2 ΔpiPolB                     2.43                   2.46                   5.14
+3 ΔpiPolB+…                   3.07                   2.50                   4.80
+# ℹ abbreviated names: ¹​`mean_Asym_With Arabinose`,
+#   ²​`mean_Asym_Without Arabinose`, ³​`mean_xmid_With Arabinose`
+# ℹ 5 more variables: `mean_xmid_Without Arabinose` &lt;dbl&gt;,
+#   `mean_td_With Arabinose` &lt;dbl&gt;, `mean_td_Without Arabinose` &lt;dbl&gt;,
+#   fold_Asym_Ara &lt;dbl&gt;, fold_td_Ara &lt;dbl&gt;</code></pre>
+</div>
+</div>
+</section>
+<section id="conclusiones" class="level3">
+<h3 class="anchored" data-anchor-id="conclusiones">Conclusiones</h3>
+<ol type="1">
+<li><p><strong>¿Se ve afectado el crecimiento por la ausencia de piPolB?</strong> Sí. Tras seleccionar el modelo logístico frente al de Gompertz por presentar un mejor ajuste global (AIC y RMSE menores), vemos que ΔpiPolB alcanza un crecimiento máximo (Asym) significativamente menor que WT tanto sin arabinosa (2,46 vs.&nbsp;3,31, 0,74 veces el valor de WT; Tukey p = 0,0000571) como con arabinosa (2,43 vs.&nbsp;3,21, 0,76 veces WT; Tukey p = 0,0004928). Además, sin arabinosa retrasa el tiempo al punto medio (xmid: 5,19 h vs.&nbsp;4,50 h, 1,15 veces; Tukey p = 0,00478), lo que sugiere una progresión más lenta hacia la densidad máxima.</p></li>
+<li><p><strong>¿Recupera la expresión de piPolB los niveles de crecimiento?</strong> Sí. En la cepa complementada ΔpiPolB+piPolB, la inducción con arabinosa aumenta significativamente Asym de 2,50 a 3,07 (1,23 veces; t-test p = 0,01227), alcanzando niveles equivalentes a WT con arabinosa (3,07 vs.&nbsp;3,21, 0,96 veces WT; Tukey p = 0,562) y superiores a ΔpiPolB (2,43; Tukey p = 0,00190). Esto indica que la expresión de piPolB rescata el fenotipo de crecimiento máximo.</p></li>
+<li><p><strong>¿Afecta por sí sola la arabinosa al crecimiento?</strong> No.&nbsp;En las cepas sin plásmido complementario, la adición de arabinosa no cambia de forma significativa Asym ni en WT (3,21 vs.&nbsp;3,31, 0,97 veces, p = 0,4668) ni en ΔpiPolB (2,43 vs.&nbsp;2,46, 0,99 veces, p = 0,7675). Por tanto, el inductor por sí solo no altera el crecimiento y la recuperación en ΔpiPolB+piPolB es específica de piPolB.</p></li>
+<li><p><strong>¿Cómo cambia cuantitativamente el doubling_time?</strong> No muestra diferencias estadísticamente significativas entre cepas ni entre condiciones (ANOVA p &gt; 0,09; t-test p &gt; 0,43). Cuantitativamente, los valores medios se mantienen cercanos: sin arabinosa son 0,766 h (WT), 0,690 h (ΔpiPolB, 0,90 veces WT) y 0,676 h (ΔpiPolB+piPolB, 0,88 veces WT); con arabinosa son 0,756 h (WT), 0,661 h (ΔpiPolB, 0,87 veces WT) y 0,713 h (ΔpiPolB+piPolB, 0,94 veces WT). En conjunto, piPolB parece influir más en el rendimiento máximo (Asym) que en la velocidad de duplicación exponencial.</p></li>
+</ol>
+</section>
 </section>
 
 </main>

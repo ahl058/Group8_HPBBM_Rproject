@@ -1,8 +1,11 @@
-library(dplyr)
-library(ggplot2)
-library(tidyr)
-library(RColorBrewer)
-library(minpack.lm)
+paquetes <- c("dplyr", "ggplot2", "tidyr", "RColorBrewer", "minpack.lm")
+
+for (p in paquetes) {
+  if (!require(p, character.only = TRUE)) {
+    install.packages(p)
+    library(p, character.only = TRUE)
+  }
+}
 
 # Creo la carpeta results para guardar las figuras del proyecto
 dir.create("results", showWarnings = FALSE)
@@ -76,25 +79,6 @@ table(gr_all_long$Condition, gr_all_long$Cepa, gr_all_long$replica)
 
 #===TASK2: Data visualization===
 
-# No sé si esto es necesario para los modelos pero si no los podríamos quitar porque para los gráficos dijo modesto
-# que no había que representar la media de los datos.
-gr_curves <- gr_long %>%
-  group_by(Cepa, Tiempo) %>%
-  summarise(
-    OD600_mean = mean(OD600, na.rm = TRUE),
-    OD600_sd   = sd(OD600, na.rm = TRUE),
-    .groups = "drop") %>%
-  as.data.frame()
-
-gr_curves_Ara <- gr_long_Ara %>%
-  group_by(Cepa, Tiempo) %>%
-  summarise(
-    OD600_mean = mean(OD600, na.rm = TRUE),
-    OD600_sd   = sd(OD600, na.rm = TRUE),
-    .groups = "drop")%>%
-  as.data.frame()
-
-# --- SIN ARABINOSA ---
 
 lines_no_Ara <- ggplot(gr_long, aes(x = Tiempo, y=OD600, group = replica, col = replica))+
   geom_point()+
@@ -114,26 +98,6 @@ lines_Ara <- ggplot(gr_long_Ara, aes(x = Tiempo, y=OD600, group = replica, col =
 print(lines_Ara)
 ggsave("results/summary_with_arabinose.png", plot = lines_Ara, width = 8, height = 4.5)
 
-# --- COMPARACIÓN DE AMBAS CONDICIONES ---
-#First, create the data frame ggplot function needs as argument:
-gr_compare<-bind_rows(
-  gr_curves %>% select(Tiempo, Cepa, OD600_mean, OD600_sd) %>% mutate(Condition="Whithout Arabinose"),
-  gr_curves_Ara %>% select(Tiempo, Cepa, OD600_mean, OD600_sd)%>% mutate(Condition='With Arabinose'))
-
-p_compare <- ggplot(gr_compare, aes(x=Tiempo, y=OD600_mean, color = Cepa))+
-  geom_line(linewidth=0.8)+
-  geom_point(size=2)+
-  geom_errorbar(aes(ymin = OD600_mean - OD600_sd, 
-                    ymax = OD600_mean + OD600_sd),width=0.2)+
-  facet_grid(Condition~Cepa)+
-  labs(title = 'E. coli growth curves: testing Arabinose iPolB induction and phenotype rescue', 
-       y = 'OD600 mean', x = 'Time')+
-  scale_color_manual(values = c('WT' = "#E5989B", 
-                                'ΔpiPolB+piPolB' = "#acf170",
-                                'ΔpiPolB' = "#4ce7ec"))+
-  theme_bw()
-print(p_compare)
-ggsave("results/growth_curves_comparison.png", plot = p_compare, width = 9, height = 5.5)
 
 #===TASK3:Curve modelling and parametrization===
 # We are going to fit and compare two growth models
@@ -382,10 +346,10 @@ logistic_summary <- logistic_params %>%
 print(logistic_summary)
 
 # Conclusiones del modelo logístico:
-# - Asym (máximo): WT crece más (~3.21-3.31), ΔpiPolB cae (~2.43-2.46) y ΔpiPolB+piPolB
-# se recupera con arabinosa (~3.07) pero no sin ella (~2.50).
-# - xmid (tiempo medio): WT es más rápido (~4.50-4.67) que ΔpiPolB (~5.14-5.19);
-#   ΔpiPolB+piPolB se acerca a WT con arabinosa (~4.80) y queda cerca de ΔpiPolB sin ella (~5.18).
+# - Asym (máximo): WT crece más (~3.21 con arabinosa; 3.31 sin arabinosa), ΔpiPolB cae (~2.43 con arabinosa; 2.46 sin arabinosa) y ΔpiPolB+piPolB
+# se recupera con arabinosa (3.07) pero no sin ella (~2.50).
+# - xmid (tiempo medio): WT es más rápido (4.50h sin arabinosa; 4.67 con arabinosa) que ΔpiPolB (~5.14 con arabinosa; 5.19 sin arabinosa);
+#   ΔpiPolB+piPolB se acerca a WT con arabinosa (~4.80 h) y queda cerca de ΔpiPolB sin ella (~5.18h).
 # - scal (escala): muy estable entre grupos (~0.95-1.11).
 
 #===TASK 4: Model analysis===
