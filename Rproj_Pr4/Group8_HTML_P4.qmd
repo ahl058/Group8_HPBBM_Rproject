@@ -12,7 +12,7 @@ editor: visual
 
 ```{r}
 #| label: setup
-#| include: false #Preguntar a Modesto si dejamos el código visto o no
+#| include: false 
 
 # 1. Cargar todas las librerías necesarias para ejecutar el proyecto.
 paquetes <- c("dplyr", "ggplot2", "tidyr", "RColorBrewer", "minpack.lm")
@@ -39,8 +39,6 @@ A continuación, estudiaremos el efecto de la ausencia de la polimerasa independ
 Los datos brutos proceden de 8 archivos de texto tabulados ubicados en el directorio 'data/'. Cada archivo corresponde a una réplica experimental y contiene tres variables principales:
 
 - Tiempo : tiempo de incubación en horas (de 0 a 8 h)
-
-<!-- -->
 
 - OD600: densidad óptica medida a 600 nm como estimador del crecimiento bacteriano
 
@@ -383,7 +381,7 @@ ggsave("results/logistic_residuals.png", plot = p_logistic_resids, width = 9, he
 print(p_logistic_resids)
 ```
 
-#### Comparación ente Gompertz y Logístico
+#### Comparación entre Gompertz y Logístico
 
 Para seleccionar el modelo que mejor describe el crecimiento de E.coli en nuestros datos, comparamos el AIC medio y el RMSE medio de ambos ajustes:
 
@@ -496,7 +494,7 @@ print(p_td_box)
 
 4.  **Comparación entre cepas dentro de cada condición (ANOVA y Tukey HSD)**
 
-Separamos los datos en dos subconjuntos (Without Arabinose y With Arabinose) y aplicamos un **ANOVA de un factor** (aov()) seguido de la prueba post-hoc **Tukey HSD** (TurkeyHSD()) para identificar qué pares de cepas presentan diferencias estadísticamente significativas (p\<0.05).
+Separamos los datos en dos subconjuntos (Without Arabinose y With Arabinose) y aplicamos un **ANOVA de un factor** (aov()) seguido de la prueba post-hoc **Tukey HSD** (TukeyHSD()) para identificar qué pares de cepas presentan diferencias estadísticamente significativas (p\<0.05).
 
 ```{r}
 sin_ara <- logistic_analysis %>% filter(Condition == "Without Arabinose")
