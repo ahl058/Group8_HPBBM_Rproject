@@ -71,6 +71,7 @@ adip_clean$m.id <- factor(adip_clean$m.id, levels = sort(levels(adip_clean$m.id)
 ## 3. **Resultados**
 
 ### 3.1 **Tasks 1 y 2: Agregación jerárquica por imagen, ratón y grupo**
+
 Debido a la estructura del experimento, las imágenes individuales no son consideradas réplicas biológicas independientes sino que son **pseudorreplicados**. Para evitar esto, en los análisis estadísticos posteriores, consideramos al **ratón** como la **unidad experimental**.
 
 En primer lugar, calculamos el área total de lípidos, el número de gotas en cada imagen y el tamaño medio de gota lipídica, también por imagen ("**`adip_per_img`**"); así como el tamaño medio de los adipocitos por ratón ("**`adip_per_mouse`**") y por grupo experimental ("**`adip_per_group`**").
@@ -141,9 +142,8 @@ datatable(
 
 En los valores obtenidos en las tablas anteriores, se aprecia una tendencia clara entre el tamaño medio de las gotas lipídicas y su abundancia por imagen. En los ratones sometidos a dieta alta en grasas (`HFD.4` y `HFD.7`), el **área media** de los adipocitos **aumenta** considerablemente respecto a los grupos control, lo que va acompañado de una **disminución** en el **número de gotas** detectadas por campo visual (`num_drops`). Esto ocurre porque, al hipertrofiarse los adipocitos y ocupar una mayor superficie de la preparación histológica, caben menos células dentro de un mismo campo de visión. En conjunto, estas métricas sugieren que la dieta alta en grasas induce una expansión del tejido adiposo mediada principalmente por el aumento de tamaño de los adipocitos existentes (hipertrofia).
 
-
 ### 3.2 **Task 3: Contrastes de hipótesis: evolución de los controles y efecto de la dieta.**
-        
+
 Primero, evaluamos mediante un test **ANOVA** si existen diferencias significativas entre el grupo control basal (`CTRL.0`) y los controles de las semanas 4 y 7 (`CTRL.4` y `CTRL.7`). Para ello, definimos una función que ejecuta automáticamente un test post-hoc de Tukey en caso de que el p-valor del ANOVA sea significativo ($\alpha$= 0.05). Este segundo test nos devolverá un p-valor ajustado para cada pareja de grupos, permitiéndonos determinar cuál es el grupo que difiere de los otros dos.
 
 ```{r}
@@ -210,7 +210,6 @@ datatable(
 
 Los contrastes no paramétricos de Wilcoxon-Mann-Whitney muestran diferencias altamente significativas entre los animales sometidos a dieta alta en grasas y sus respectivos controles tanto a las 4 semanas (`HFD.4` vs `CTRL.4`) como a las 7 semanas (`HFD.7` vs `CTRL.7`), manteniéndose ambos p-valores ajustados muy por debajo del umbral de significación ($\alpha$ = 0.05). Estos resultados confirman estadísticamente que la exposición a una dieta rica en grasas induce una marcada hipertrofia adipocitaria ya desde la cuarta semana de tratamiento, efecto que persiste y se consolida a la séptima semana.
 
-
 ### 3.3 **Task 4: Test de permutación**
 
 Con el fin de terminar de confirmar que las diferencias encontradas entre los grupos HFD y sus controles (CTRL) son realmente significativas y no han ocurrido por azar, realizamos un test de permutaciones con 1000 iteraciones mezclando aleatoriamente las etiquetas de tratamiento en las semanas 4 y 7.
@@ -257,7 +256,6 @@ test_permutaciones(adip_per_mouse, "CTRL.4", "HFD.4", 1000, "Permutaciones: Sema
 test_permutaciones(adip_per_mouse, "CTRL.7", "HFD.7", 1000, "Permutaciones: Semana 7 (CTRL.7 vs HFD.7)")
 ```
 
-
 Tras observar los gráficos, sí podemos afirmar que las diferencias observadas entre los grupos HFD y CTRL son estadísticamente significativas, ya que se obtiene un p-valor menor a 0,001 en ambas semanas.
 
 Al permutar aleatoriamente las etiquetas de los grupos 1000 veces, las distribuciones nulas simuladas se centran alrededor del 0, que es el valor esperado que se obtendría si la dieta no tuviera ningún efecto sobre el tamaño celular, mientras que las diferencias reales observadas quedan completamente desplazadas (en ambos gráficos) hacia el extremo derecho, quedando totalmente fuera del rango esperado por el azar.
@@ -290,6 +288,7 @@ Mediante el test no paramétrico de **Wilcoxon-Mann-Whitney**, se obtiene un p-v
 Por otro lado, el boxplot nos resume visualmente todo el experimento: las tres cajas de los grupos CTRL se alinean en la parte baja con valores muy similares, mientras que los dos grupos HFD se sitúan muy por encima de las anteriores.
 
 ## 4. **Análisis adicional**
+
 Para determinar si el tiempo de exposición puede tener un efecto en el tamaño medio de los adipocitos, volvemos a realizar el test no paramétrico de **Wilcoxon-Mann-Whitney** pero esta vez entre los grupos HFD.4 y HFD.7:
 
 ```{r}
