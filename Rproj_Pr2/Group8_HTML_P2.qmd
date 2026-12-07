@@ -175,7 +175,7 @@ levels(adip_clean$m.id) <- sort(levels(adip_clean$m.id))
 
     anova_cond(
       variables_anova = mean_mouse ~ m.id,
-      datos = filter(adip_per_mouse, m.id %in% c("CTRL.0", "CTRL.4", "CTRL.7"))
+      datos = subset(adip_per_mouse, m.id == "CTRL.0" | m.id == "CTRL.4" | m.id == "CTRL.7")
     )
     ```
 
@@ -247,7 +247,7 @@ levels(adip_clean$m.id) <- sort(levels(adip_clean$m.id))
         geom_histogram(bins = 50, fill = "#4E79A7", color = "white", alpha = 0.85) +
         geom_vline(xintercept = dif_obs, color = "#E15759", linetype = "dashed", linewidth = 1.1) +
         annotate("text", x = dif_obs, y = Inf, 
-                 label = sprintf("Observado = %.1f\np = %.4f", dif_obs, pvalor_empirico),
+                 label = paste("Observado =", round(dif_obs, 1), "\np =", round(pvalor_empirico, 4)),
                  vjust = 2, hjust = 1.1, color = "#E15759", fontface = "bold") +
         labs(title = titulo,
              subtitle = paste("Distribución nula tras", n_iter, "permutaciones"),
@@ -261,3 +261,34 @@ levels(adip_clean$m.id) <- sort(levels(adip_clean$m.id))
     test_permutaciones(adip_per_mouse, "CTRL.4", "HFD.4", 1000, "Permutaciones: Semana 4 (CTRL.4 vs HFD.4)")
     test_permutaciones(adip_per_mouse, "CTRL.7", "HFD.7", 1000, "Permutaciones: Semana 7 (CTRL.7 vs HFD.7)")
     ```
+
+Tras observar los gráficos, sí podemos afirmar que las diferencias pbservadas entre los grupos HFD y CTRL son estadísticamente significativas, ya que se obtiene un p-valor menor a 0,001 en ambas semanas.
+
+Al permutar aleatoriamente las etiquetas de los grupos 1000 veces, las distribuciones nulas simuladas se centran alrededor del 0, que es el valor esperado que se obtendría si la dieta no tuviera ningún efecto sobre el tamaño celular, mientras que las diferencias reales observadas quedan completamente desplazadas (en ambos gráficos) hacia el extremo derecho, quedando totalmente fuera del rango esperado por el azar.
+
+Como ninguna de las 1000 iteraciones aleatorias alcanza ni supera la diferencia de medias real, podemos rechazar la hipótesis nula ($Ho$) y confirmar que **la dieta alta en grasas provoca un aumento significativo del tamaño medio de los adipocitos** en los ratones.
+
+3.4 **Task 5: Comparación entre los grupos control de las semanas 4 y 7**
+
+Finalmente, comparamos directamente los grupos `CTRL.4` y `CTRL.7` para evaluar el **efecto aislado** del **paso del tiempo** bajo una dieta estándar, acompañando el contraste con una representación global de todos los grupos:
+
+```{r}
+#| label: task5-comparacion-controles
+
+# Contraste entre los dos grupos control.
+wilcox.test(mean_mouse ~ m.id, data = subset(adip_per_mouse, m.id == "CTRL.4" | m.id == "CTRL.7"))
+
+# Boxplot comparativo de todos los grupos experimentales (unidad experimental: ratón)
+ggplot(adip_per_mouse, aes(x = m.id, y = mean_mouse, fill = m.id)) +
+  geom_boxplot(alpha = 0.8, outlier.shape = NA) +
+  geom_jitter(width = 0.15, alpha = 0.7, size = 2) +
+  labs(title = "Tamaño medio de adipocitos por ratón según grupo experimental",
+       x = "Grupo experimental",
+       y = "Área media por ratón (pixel²)") +
+  theme_minimal() +
+  theme(legend.position = "none")
+```
+
+Mediante el test no paramétrico de **Wilcoxon-Mann-Whitney**, se obtiene un p-valor superior a 0,05, por lo que, no existen diferencias significativas en el tamaño medio de los adipocitos en los grupos control de las semanas 4 y 7.
+
+Por otro lado, el boxplot nos resume visualmente todo el experimento: Las tres cajas de los grupos CTRL se alinean en la parte baja con valores muy similares, mientras que los dos grupos HFD se situan muy por encima de las anteriores.
