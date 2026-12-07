@@ -71,7 +71,6 @@ adip_clean$m.id <- factor(adip_clean$m.id, levels = sort(levels(adip_clean$m.id)
 ## 3. **Resultados**
 
 ### 3.1 **Tasks 1 y 2: Agregación jerárquica por imagen, ratón y grupo**
-       
 Debido a la estructura del experimento, las imágenes individuales no son consideradas réplicas biológicas independientes sino que son **pseudorreplicados**. Para evitar esto, en los análisis estadísticos posteriores, consideramos al **ratón** como la **unidad experimental**.
 
 En primer lugar, calculamos el área total de lípidos, el número de gotas en cada imagen y el tamaño medio de gota lipídica, también por imagen ("**`adip_per_img`**"); así como el tamaño medio de los adipocitos por ratón ("**`adip_per_mouse`**") y por grupo experimental ("**`adip_per_group`**").
