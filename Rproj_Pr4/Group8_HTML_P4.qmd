@@ -8,7 +8,7 @@ format:
 editor: visual
 ---
 
-## Proyecto 4: Efecto de la polimerasa piPolB en el crecimiento de *E. coli*
+## **Proyecto 4: Efecto de la polimerasa piPolB en el crecimiento de *E. coli***
 
 ```{r}
 #| label: setup
@@ -32,7 +32,7 @@ dir.create("results", showWarnings = FALSE)
 
 Las curvas de crecimiento son herramientas útiles que permiten entender las dinámicas de crecimiento de organismos o poblaciones en el tiempo. En el contexto de la microbiología, permiten visualizar la proliferación de microorganismos sujetos a diferentes condiciones.
 
-A continuación, estudiaremos el efecto de la ausencia de la polimerasa independiente de primer piPolB de *E. coli* en su crecimiento, así como la presencia de un plásmido inducible por arabinosa de esta misma polimerasa. Para ello, modelizaremos las curvas de crecimiento de tres cepas de *E. coli* (WT, 𝚫piPolB, 𝚫piPolB+piPolB), en ausencia y presencia de arabinosa. Con esto, sabremos si la ausencia de esta polimerasa tiene efectos en el crecimiento de *E. coli*.
+A continuación, estudiaremos el efecto de la ausencia de la polimerasa independiente de primer piPolB de *E. coli* en su crecimiento, así como la presencia de un plásmido inducible por arabinosa de esta misma polimerasa. Para ello, modelizaremos las curvas de crecimiento de tres cepas de *E. coli* (WT, 𝚫piPolB, 𝚫piPolB+piPolB), en ausencia y presencia de arabinosa. Con esto, sabremos el efecto de esta polimerasa sobre el crecimiento de *E. coli*.
 
 ### **Procesamiento de los datos**
 
@@ -44,7 +44,7 @@ Los datos brutos proceden de 8 archivos de texto tabulados ubicados en el direct
 
 - OD600: densidad óptica medida a 600 nm como estimador del crecimiento bacteriano
 
-Cepa: identificador de cada una de las tres cepas estudiadas (\`WT', \`ΔpiPolB' y \`ΔpiPolB+piPolB')
+- Cepa: identificador de cada una de las tres cepas estudiadas (\`WT', \`ΔpiPolB' y \`ΔpiPolB+piPolB')
 
 En primer lugar, vamos a buscar los archivos en el directorio, y los vamos a ordenar por nombre para poder separar posteriormente las dos condiciones.
 
@@ -52,7 +52,7 @@ En primer lugar, vamos a buscar los archivos en el directorio, y los vamos a ord
 (archivos <- sort(list.files("data", full.names = TRUE)))
 ```
 
-Creamos una función que nos permite leer los archivos del directorio e insertarlas todas en un data frame con su número de archivo correspondiente:
+Creamos una función que nos permite leer los archivos del directorio e introducirlos en un data frame con su número de archivo correspondiente:
 
 ```{r}
 leer_archivos <- function(lista_archivos) {
@@ -120,6 +120,8 @@ Ahora vamos a separar el data frame según las condiciones "sin arabinosa" y "co
 ```{r}
  gr_all_long <- gr_all_long %>%
   arrange(Condition, Cepa, replica, Tiempo)
+
+# Convertimos la variable replica en factor para que no la identifique como un valor numérico.
  gr_all_long$replica <- as.factor(gr_all_long$replica)
 ```
 
@@ -400,15 +402,15 @@ model_comparison <- bind_rows(
 print(model_comparison)
 ```
 
-Al compararlos, podemos observar que el modelo logístico obtiene valores medios más bajos tanto en AIC como en RMSE
+Al compararlos, podemos observar que el modelo logístico obtiene valores medios más bajos tanto en AIC como en RMSE.
 
 ### Análisis de parámetros y comparaciones estadísticas
 
 Una vez seleccionado el modelo logístico como el que mejor describe nuestras curvas de crecimiento, analizaremos sus parámetros principales (Asym, xmid y scal) para evaluar el efecto de la ausencia de 'piPolB' y su rescate mediante inducción con arabinosa.
 
-1.  **Cálculo de parámetros derivados ('mu_max' y 'doubling_time')**
+1.  **Cálculo de parámetros derivados ('𝜇_max' y 'doubling_time')**
 
-A partir del parámetro \`scal\` estimado por el modelo logístico para cada replica, calculamos dos parámetros: la tasa máxima de crecimiento (\`mu_max = 1 / scal\`) y el tiempo de duplicación (\`doubling_time = log(2) \* scal\`).
+A partir del parámetro \`scal\` estimado por el modelo logístico para cada réplica, calculamos dos parámetros: la tasa máxima de crecimiento (\`mu_max = 1 / scal\`) y el tiempo de duplicación (\`doubling_time = log(2) \* scal\`).
 
 ```{r}
 logistic_analysis <- logistic_params %>%
