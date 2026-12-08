@@ -141,10 +141,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h3 class="anchored" data-anchor-id="procesamiento-de-los-datos"><strong>Procesamiento de los datos</strong></h3>
 <p>Los datos brutos proceden de 8 archivos de texto tabulados ubicados en el directorio ‘data/’. Cada archivo corresponde a una réplica experimental y contiene tres variables principales:</p>
 <ul>
-<li>Tiempo : tiempo de incubación en horas (de 0 a 8 h)</li>
-</ul>
-<!-- -->
-<ul>
+<li><p>Tiempo : tiempo de incubación en horas (de 0 a 8 h)</p></li>
 <li><p>OD600: densidad óptica medida a 600 nm como estimador del crecimiento bacteriano</p></li>
 <li><p>Cepa: identificador de cada una de las tres cepas estudiadas (`WT’, `ΔpiPolB’ y `ΔpiPolB+piPolB’)</p></li>
 </ul>
@@ -626,8 +623,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 </section>
-<section id="comparación-ente-gompertz-y-logístico" class="level4">
-<h4 class="anchored" data-anchor-id="comparación-ente-gompertz-y-logístico">Comparación ente Gompertz y Logístico</h4>
+<section id="comparación-entre-gompertz-y-logístico" class="level4">
+<h4 class="anchored" data-anchor-id="comparación-entre-gompertz-y-logístico">Comparación entre Gompertz y Logístico</h4>
 <p>Para seleccionar el modelo que mejor describe el crecimiento de E.coli en nuestros datos, comparamos el AIC medio y el RMSE medio de ambos ajustes:</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a>model_comparison <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(</span>
@@ -785,7 +782,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <ol start="4" type="1">
 <li><strong>Comparación entre cepas dentro de cada condición (ANOVA y Tukey HSD)</strong></li>
 </ol>
-<p>Separamos los datos en dos subconjuntos (Without Arabinose y With Arabinose) y aplicamos un <strong>ANOVA de un factor</strong> (aov()) seguido de la prueba post-hoc <strong>Tukey HSD</strong> (TurkeyHSD()) para identificar qué pares de cepas presentan diferencias estadísticamente significativas (p&lt;0.05).</p>
+<p>Separamos los datos en dos subconjuntos (Without Arabinose y With Arabinose) y aplicamos un <strong>ANOVA de un factor</strong> (aov()) seguido de la prueba post-hoc <strong>Tukey HSD</strong> (TukeyHSD()) para identificar qué pares de cepas presentan diferencias estadísticamente significativas (p&lt;0.05).</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb40"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a>sin_ara <span class="ot">&lt;-</span> logistic_analysis <span class="sc">%&gt;%</span> <span class="fu">filter</span>(Condition <span class="sc">==</span> <span class="st">"Without Arabinose"</span>)</span>
 <span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a>con_ara <span class="ot">&lt;-</span> logistic_analysis <span class="sc">%&gt;%</span> <span class="fu">filter</span>(Condition <span class="sc">==</span> <span class="st">"With Arabinose"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>

@@ -15,7 +15,7 @@ editor: visual
 #| include: false 
 
 # 1. Cargar todas las librerías necesarias para ejecutar el proyecto.
-paquetes <- c("dplyr", "ggplot2", "tidyr", "RColorBrewer", "minpack.lm")
+paquetes <- c("dplyr", "ggplot2", "tidyr", "minpack.lm")
 
 for (p in paquetes) {
   if (!require(p, character.only = TRUE)) {
