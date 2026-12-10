@@ -5,7 +5,12 @@ format:
   html:
     toc: true
     toc-location: left
-
+    page-layout: full
+    include-in-header:
+      text: |
+        <style>
+          p, li { text-align: justify; }
+        </style>
 editor: visual
 ---
 
@@ -42,8 +47,12 @@ A continuación, se tomaron 5 imágenes histológicas del tejido adiposo de **ca
 Seguidamente, se importan los datos, y convertimos a factor las etiquetas de los mismos para que no sean interpretadas como variables numéricas:
 
 ```{r}
-#Importar tabla separada por tabuladores.
-adip_data <- read.table('data/adipodatav8.tsv',sep='\t',stringsAsFactors = TRUE, header=TRUE)
+# Extraemos el nombre del archivo conteniendo el patrón 'adip' en su nombre. 
+archivo <- if(length(list.files('data', pattern = 'adip'))!= 1){
+  stop('Se han encontrado más de uno o ningún archivo conteniendo el nombre adip, por favor, revise la carpeta de data.')
+  }else{list.files('data', pattern = 'adip', full.names = TRUE)}
+
+adip_data <- read.table(archivo,sep='\t',stringsAsFactors = TRUE, header=TRUE)
 str(adip_data)
 
 #Convertir los identificadores numéricos en variables categóricas.
@@ -274,7 +283,8 @@ wilcox.test(mean_mouse ~ m.id, data = subset(adip_per_mouse, m.id == "CTRL.4" | 
 
 # Boxplot comparativo de todos los grupos experimentales (unidad experimental: ratón)
 ggplot(adip_per_mouse, aes(x = m.id, y = mean_mouse, fill = m.id)) +
-  geom_boxplot(alpha = 0.8, outlier.shape = NA) +
+  geom_boxplot(alpha = 0.8, outlier.shape = NA, ) +
+  scale_fill_manual(values = c("#2166AC","#1B9E77","#7FBC41","#F46D43","#D73027"))+
   geom_jitter(width = 0.15, alpha = 0.7, size = 2) +
   labs(title = "Tamaño medio de adipocitos por ratón según grupo experimental",
        x = "Grupo experimental",
