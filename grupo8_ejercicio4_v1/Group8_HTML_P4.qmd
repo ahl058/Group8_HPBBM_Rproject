@@ -53,45 +53,41 @@ Los datos brutos proceden de 8 archivos de texto tabulados ubicados en el direct
 En primer lugar, vamos a buscar los archivos en el directorio, y los vamos a ordenar por nombre para poder separar posteriormente las dos condiciones.
 
 ```{r}
-(archivos <- sort(list.files("data", full.names = TRUE)))
+# Almacenamos los archivos de las dos condiciones buscándolas a partir de el nombre "curves" seguido de un número o de "Ara".
+(archivos_sin_ara <- list.files('data', pattern = 'curves_[0-9]', full.names = TRUE, ignore.case = TRUE))
+(archivos_ara <- list.files('data', pattern = 'curves_Ara[0-9]', full.names = TRUE, ignore.case = TRUE))
 ```
 
 Creamos una función que nos permite leer los archivos del directorio e introducirlos en un data frame con su número de archivo correspondiente:
 
 ```{r}
+# Hacemos una función que lea los archivos y les añada el identificador de su propio nombre. 
 leer_archivos <- function(lista_archivos) {
   tablas <- lapply(1:length(lista_archivos), function(i) {
     df <- read.table(lista_archivos[i], sep = "\t", header = TRUE)
-    df$replica <- i
+    nombre <- basename(lista_archivos[i])
+    df$replica <- regmatches(nombre, regexpr("(ara_?)?[0-9]+", nombre, ignore.case = TRUE))
     return(df)
   })
   bind_rows(tablas)
 }
+rep_sin_ara <- leer_archivos(archivos_sin_ara)
+rep_con_ara <- leer_archivos(archivos_ara)
 
-datos_todos <- leer_archivos(archivos)
-head(datos_todos)
 ```
 
 A continuación, vamos a separar las condiciones según el número que les hemos asignado y posteriormente les añadiremos la condición que les corresponde.
 
 ```{r}
-# Extraemos los índices únicos asignados. 
-(replicas_unicas <- unique(datos_todos$replica))
+# Añadimos la condición a cada data frame. 
+rep_sin_ara$Condition <- "Without Arabinose"
+head(rep_sin_ara)
 
-# Separamos el data frame según los índices
-rep_sin_ara <- replicas_unicas[1:(length(replicas_unicas) / 2)]
-rep_con_ara <- replicas_unicas[((length(replicas_unicas) / 2 + 1)):length(replicas_unicas)]
+rep_con_ara$Condition <- "With Arabinose"
+head(rep_con_ara)
 
-data_no_ara <- subset(datos_todos, replica %in% rep_sin_ara)
-data_no_ara$Condition <- "Without Arabinose"
-head(data_no_ara)
-
-data_Ara <- subset(datos_todos, replica %in% rep_con_ara)
-data_Ara$Condition <- "With Arabinose"
-head(data_Ara)
-
-# Unimos ambas condiciones en una sola tabla ya con Condition y replica bien asignadas
-gr_all_long <- bind_rows(data_no_ara, data_Ara)
+# Unimos ambas condiciones en una sola tabla con Condition y replica bien asignadas.
+gr_all_long <- bind_rows(rep_sin_ara, rep_con_ara)
 
 # Revisión de NA/duplicados y resumen con aggregate()
 print(sum(is.na(gr_all_long$OD600)))
@@ -107,7 +103,6 @@ gr_all_long <- aggregate(
   data = gr_all_long,
   FUN = mean
 )
-
 ```
 
 Convertimos en factor la variable "Cepa" para posteriormente realizar las gráficas y comparaciones estadísticas:
@@ -148,7 +143,8 @@ lines_no_Ara <- ggplot(gr_long, aes(x = Tiempo, y=OD600, group = replica, col = 
   geom_line()+
   facet_wrap(.~Cepa)+
   theme_bw()+
-  labs(title = 'Crecimiento de E. coli entre replicados sin arabinosa')
+  labs(title = 'E. coli growth between replicates without arabinose',
+  x = 'Time (h)')
 ggsave("results/summary_without_arabinose.png", plot = lines_no_Ara, width = 8, height = 4.5)
 print(lines_no_Ara)
 
@@ -157,7 +153,8 @@ lines_Ara <- ggplot(gr_long_Ara, aes(x = Tiempo, y=OD600, group = replica, col =
   geom_line()+
   facet_wrap(.~Cepa)+
   theme_bw()+
-  labs(title = 'Crecimiento de E. coli entre replicados con arabinosa')
+  labs(title = 'E. coli growth between replicates with arabinose',
+  x = 'Time (h)')
 ggsave("results/summary_with_arabinose.png", plot = lines_Ara, width = 8, height = 4.5)
 print(lines_Ara)
 ```
@@ -236,7 +233,7 @@ p_gompertz_fit <- ggplot(gr_all_long, aes(x = Tiempo, y = OD600, color = replica
   facet_grid(Condition ~ Cepa) +
   labs(
     title = "Gompertz model fit across strains, conditions, and replicates",
-    x = "Time",
+    x = "Time (h)",
     y = "OD600"
   ) +
   theme_bw()
@@ -347,7 +344,7 @@ p_logistic_fit <- ggplot(gr_all_long, aes(x = Tiempo, y = OD600, color = replica
   facet_grid(Condition ~ Cepa) +
   labs(
     title = "Logistic model fit across strains, conditions, and replicates",
-    x = "Time",
+    x = "Time (h)",
     y = "OD600"
   ) +
   theme_bw()
