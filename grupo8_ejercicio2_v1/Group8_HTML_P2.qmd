@@ -263,6 +263,7 @@ test_permutaciones <- function(datos, grupo_ctrl, grupo_hfd, n_iter = 1000, titu
 
 test_permutaciones(adip_per_mouse, "CTRL.4", "HFD.4", 1000, "Permutaciones: Semana 4 (CTRL.4 vs HFD.4)")
 test_permutaciones(adip_per_mouse, "CTRL.7", "HFD.7", 1000, "Permutaciones: Semana 7 (CTRL.7 vs HFD.7)")
+test_permutaciones(adip_per_mouse, "CTRL.4", "CTRL.7", 1000, "Permutaciones: Controles semanas 4 y 7 (CTRL.4 vs CTRL.7)")
 ```
 
 Tras observar los gráficos, sí podemos afirmar que las diferencias observadas entre los grupos HFD y CTRL son estadísticamente significativas, ya que se obtiene un p-valor menor a 0,001 en ambas semanas.
