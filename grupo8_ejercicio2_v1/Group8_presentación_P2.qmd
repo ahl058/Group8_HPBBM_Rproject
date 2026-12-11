@@ -1,17 +1,29 @@
 ---
-title: "Group_8_proyect2"
-author: "Group 8: Alicia Esteban, Alejandro Hernández López y Carla Montero García"
+title: "Grupo 8: Proyecto 2, Estudio del tejido adiposo de ratón"
+author: "Alicia Esteban, Alejandro Hernández López y Carla Montero García"
 format: 
   revealjs:
-    theme: simple #podemos cambiarlo a beige, serif o sky que son otras "plantillas"
+    width: 1280
+    height: 720
+    theme: beige #podemos cambiarlo a beige, serif o sky que son otras "plantillas"
+    number-sections: true
+    slide-level: 2
     slide-number: true
     scrollable: true
     toc: true
 editor: visual
 ---
-
-## Proyecto 2: Estudio del tejido adiposo de ratón
-
+```{css, echo=FALSE}
+.reveal {
+  font-size: 28px;
+}
+.reveal h1 {
+  font-size: 2.2em;
+}
+.reveal h2 {
+  font-size: 1.6em;
+}
+```
 ```{r}
 #| label: setup
 #| include: false 
@@ -25,24 +37,42 @@ library(ggplot2)
 library(DT)
 
 ```
+# **Background biológico e hipótesis**
 
-## 1. **Background biológico**
+El tejido adiposo blanco almacena energía en forma de triglicéridos, protegiendo a órganos como el hígado y el músculo esquelético frente a la lipotoxicidad.
 
-El principal reservorio energético del organismo es el tejido adiposo blanco, formado por adipocitos. Está especializado en almacenar el exceso calórico en forma de triglicéridos dentro de una gran gota lipídica que ocupa la mayor parte del citoplasma celular. Su capacidad dinámica le permite regular el excedente lipídico circulante evitando la formación de depósito de grasas ectópico o lipotoxicidad en órganos metabólicamente sensibles como el hígado y el músculo esquelético.
+Ante un exceso calórico por dieta alta en grasas (HFD), el tejido responde mediante hiperplasia e hipertrofia adipocitaria (mecanismo predominante a corto plazo en modelos murinos).
 
-Ante un balance energético positivo inducido por una dieta alta en grasas (**HFD**) en contraste con una dieta equilibrada (**CTRL**), este tejido remodela su arquitectura mediante dos mecanismos: la **hiperplasia** y la **hipertrofia adipocitaria**. En modelos murinos expuestos a HFD, la hipertrofia constituye la respuesta adaptativa más inmediata y predominante.
+Nuestra hipótesis (y objetivo) es evaluar mediante análisis histológico y morfométrico si el aumento del tamaño adipocitario está determinado por el tipo de dieta (HFD vs. CTRL) y el tiempo de exposición (4 vs. 7 semanas), o si responde únicamente al crecimiento y maduración natural por la edad.
 
-En este contexto, nuestro objetivo es evaluar de manera cuantitativa, mediante caracterización histológica y análisis morfométrico, si el incremento en el tamaño de los adipocitos responde de manera determinante al **tipo de dieta administrada** (HFD frente a CTRL), al **tiempo de exposición dietética** (4 semanas frente a 7 semanas) o si únicamente responde a crecimiento somático y maduración natural asociados al incremento de la edad de los animales.
+# **Diseño experimental**
 
-## 2. **Carga y procesamiento de datos**
+La muestra experimental consta de 50 ratones divididos de la siguiente manera:
 
-Para llevar a cabo el estudio, se dividieron 50 ratones en 5 grupos de 10; grupo 1 (control día 0), grupo 2 (HFD durante 4 semanas), grupo 3 (HFD durante 7 semanas), grupo 4 (CTRL 4 semanas) y grupo 5 (CTRL 7 semanas).
+- **Control basal:** CTRL.0 (día 0).
 
-A continuación, se tomaron 5 imágenes histológicas del tejido adiposo de **cada ratón** y se hicieron mediciones individuales de área de gota lipídica. Estas mediciones están expresadas en píxeles cuadrados (pixel$^2$).
+- **Dieta estándar:** CTRL.4 y CTRL.7 (4 y 7 semanas).
 
-Seguidamente, se importan los datos, y convertimos a factor las etiquetas de los mismos para que no sean interpretadas como variables numéricas:
+- **Dieta alta en grasas:** HFD.4 y HFD.7 (4 y 7 semanas).
 
+El muestreo histológico se basa en:
+
+- 5 imágenes de tejido adiposo por animal.
+
+- Cuantificación del área individual de cada gota lipídica (pixel$^2$).
+
+Nuestro **criterio estadístico** consiste en tratar al **ratón** como unidad experimental independiente (las 5 imágenes se tratan como pseudorreplicados)
+
+# **Carga y procesamiento de datos**
+
+## **Importación y formateo**
+
+Con este código, se importan los datos, y convertimos a factor las etiquetas de los mismos para que no sean interpretadas como variables numéricas:
+
+::::: columns
+::: {.column width="58%"}
 ```{r}
+#| echo: true
 # Extraemos el nombre del archivo conteniendo el patrón 'adip' en su nombre. 
 archivo <- if(length(list.files('data', pattern = 'adip'))!= 1){
   stop('Se han encontrado más de uno o ningún archivo conteniendo el nombre adip, por favor, revise la carpeta de data.')
@@ -56,26 +86,56 @@ adip_data$mouse <- as.factor(adip_data$mouse)
 adip_data$weeks <- as.factor(adip_data$weeks)
 adip_data$image <- as.factor(adip_data$image)
 ```
+:::
+
+::: {.column width="42%"}
+Funciona de la siguiente manera:
+
+- **Búsqueda automática:** Se localiza el archivo con el patrón `'adip'` usando rutas relativas y lanza un mensaje de advertencia (error controlado) si falta o está duplicado.
+
+- **Conversión de variables:** Convierte `mouse`, `weeks` e `image` en **factores** para evitar que R los trate como variables numéricas continuas.
+:::
+:::::
+
+## **Corrección de erratas y limpieza de la estructura**
 
 Tras hacer una revisión de los datos, se encontró una errata de etiquetado en los niveles de la variable **`m.id`**, que debe ser corregida. Se detectó que el grupo tratado con dieta alta en grasas durante 7 semanas aparece erróneamente etiquetado como HFD.0. Dado que el grupo de semana 0 sólo existe en el control basal (grupo 1), asumimos que es un error durante el etiquetado y lo corregimos. Además, generamos un nuevo dataframe en el que simplificamos los datos originales y nos quedamos únicamente con las columnas que nos interesan y que ya nos aportan toda la información necesaria.
 
-Posteriormente ordenamos los niveles de m.id alfabéticamente para mayor facilidad al trabajar con ellos.
-
+::::: columns
+::: {.column width="58%"}
 ```{r}
+#| echo: true
 #Generación del nuevo dataframe.
-adip_clean <- data.frame('m.id'=adip_data$m.id,'mouse'=adip_data$mouse,'image'=adip_data$image,'pixel2'=adip_data$pixel2)
+adip_clean <- data.frame(
+  'm.id'=adip_data$m.id,
+  'mouse'=adip_data$mouse,
+  'image'=adip_data$image,
+  'pixel2'=adip_data$pixel2)
 
 #Corrección del error.
 levels(adip_clean$m.id)[levels(adip_clean$m.id) == 'HFD.0'] <- 'HFD.7'
 
 #Orden alfabético de los niveles.
-adip_clean$m.id <- factor(adip_clean$m.id, levels = sort(levels(adip_clean$m.id)))
+adip_clean$m.id <- factor(adip_clean$m.id,
+                          levels = sort(levels(adip_clean$m.id)))
 
 ```
+:::
 
-## 3. **Resultados**
+::: {.column width="42%"}
+¿Qué hace este código?
 
-### 3.1 **Tasks 1 y 2: Agregación jerárquica por imagen, ratón y grupo**
+- Primero genera un dataframe que mantiene únicamente las columnas que aportan las variables de interés.
+
+- Corrige el error de etiquetado en el grupo de dieta grasa de 7 semanas (figuraba como `HFD.0` y lo renombramos a `HFD.7`)
+
+- El orden alfabético nos simplifica trabajar con los datos.
+:::
+:::::
+
+# **Resultados**
+
+## **Tasks 1 y 2: Agregación jerárquica por imagen, ratón y grupo**
 
 Debido a la estructura del experimento, las imágenes individuales no son consideradas réplicas biológicas independientes sino que son **pseudorreplicados**. Para evitar esto, en los análisis estadísticos posteriores, consideramos al **ratón** como la **unidad experimental**.
 
@@ -147,7 +207,7 @@ datatable(
 
 En los valores obtenidos en las tablas anteriores, se aprecia una tendencia clara entre el tamaño medio de las gotas lipídicas y su abundancia por imagen. En los ratones sometidos a dieta alta en grasas (`HFD.4` y `HFD.7`), el **área media** de los adipocitos **aumenta** considerablemente respecto a los grupos control, lo que va acompañado de una **disminución** en el **número de gotas** detectadas por campo visual (`num_drops`). Esto ocurre porque, al hipertrofiarse los adipocitos y ocupar una mayor superficie de la preparación histológica, caben menos células dentro de un mismo campo de visión. En conjunto, estas métricas sugieren que la dieta alta en grasas induce una expansión del tejido adiposo mediada principalmente por el aumento de tamaño de los adipocitos existentes (hipertrofia).
 
-### 3.2 **Task 3: Contrastes de hipótesis: evolución de los controles y efecto de la dieta.**
+## **Task 3: Contrastes de hipótesis: evolución de los controles y efecto de la dieta.**
 
 Primero, evaluamos mediante un test **ANOVA** si existen diferencias significativas entre el grupo control basal (`CTRL.0`) y los controles de las semanas 4 y 7 (`CTRL.4` y `CTRL.7`). Para ello, definimos una función que ejecuta automáticamente un test post-hoc de Tukey en caso de que el p-valor del ANOVA sea significativo ($\alpha$= 0.05). Este segundo test nos devolverá un p-valor ajustado para cada pareja de grupos, permitiéndonos determinar cuál es el grupo que difiere de los otros dos.
 
@@ -215,7 +275,7 @@ datatable(
 
 Los contrastes no paramétricos de Wilcoxon-Mann-Whitney muestran diferencias altamente significativas entre los animales sometidos a dieta alta en grasas y sus respectivos controles tanto a las 4 semanas (`HFD.4` vs `CTRL.4`) como a las 7 semanas (`HFD.7` vs `CTRL.7`), manteniéndose ambos p-valores ajustados muy por debajo del umbral de significación ($\alpha$ = 0.05). Estos resultados confirman estadísticamente que la exposición a una dieta rica en grasas induce una marcada hipertrofia adipocitaria ya desde la cuarta semana de tratamiento, efecto que persiste y se consolida a la séptima semana.
 
-### 3.3 **Task 4: Test de permutación**
+## **Task 4: Test de permutación**
 
 Con el fin de terminar de confirmar que las diferencias encontradas entre los grupos HFD y sus controles (CTRL) son realmente significativas y no han ocurrido por azar, realizamos un test de permutaciones con 1000 iteraciones mezclando aleatoriamente las etiquetas de tratamiento en las semanas 4 y 7.
 
@@ -268,7 +328,7 @@ Al permutar aleatoriamente las etiquetas de los grupos 1000 veces, las distribuc
 
 Como ninguna de las 1000 iteraciones aleatorias alcanza ni supera la diferencia de medias real, podemos rechazar la hipótesis nula ($H_0$) y confirmar que **la dieta alta en grasas provoca un aumento significativo del tamaño medio de los adipocitos** en los ratones.
 
-### 3.4 **Task 5: Comparación entre los grupos control de las semanas 4 y 7**
+## **Task 5: Comparación entre los grupos control de las semanas 4 y 7**
 
 Finalmente, comparamos directamente los grupos `CTRL.4` y `CTRL.7` para evaluar el **efecto aislado** del **paso del tiempo** bajo una dieta estándar, acompañando el contraste con una representación global de todos los grupos:
 
@@ -294,7 +354,7 @@ Mediante el test no paramétrico de **Wilcoxon-Mann-Whitney**, se obtiene un p-v
 
 Por otro lado, el boxplot nos resume visualmente todo el experimento: las tres cajas de los grupos CTRL se alinean en la parte baja con valores muy similares, mientras que los dos grupos HFD se sitúan muy por encima de las anteriores.
 
-## 4. **Análisis adicional**
+# **Análisis adicional**
 
 Para determinar si el tiempo de exposición puede tener un efecto en el tamaño medio de los adipocitos, volvemos a realizar el test no paramétrico de **Wilcoxon-Mann-Whitney** pero esta vez entre los grupos HFD.4 y HFD.7:
 
@@ -305,7 +365,7 @@ wilcox.test(mean_mouse ~ m.id, data = subset(adip_per_mouse , m.id == "HFD.4" | 
 
 El test de Wilcoxon-Mann-Whitney muestra diferencias significativas entre los grupos HFD.4 y HFD.7 (p-valor = 1.083e-05), siendo el área media de los adipocitos mayor a las 7 semanas. Dado que entre los controles CTRL.4 y CTRL.7 no se detectaron diferencias, este aumento no puede atribuirse al envejecimiento o crecimiento natural de los animales, sino a la exposición prolongada a la dieta alta en grasas. Es decir, la hipertrofia adipocitaria no se estabiliza tras las primeras 4 semanas, sino que es progresiva y se acentúa con el tiempo de exposición a la HFD.
 
-## 5. **Conclusiones**
+# **Conclusiones**
 
 A partir del análisis morfométrico de las gotas lipídicas, tomando al ratón como unidad experimental, podemos responder a las tres cuestiones planteadas en los objetivos:
 
@@ -317,4 +377,4 @@ A partir del análisis morfométrico de las gotas lipídicas, tomando al ratón 
 
 Además, la disminución del número de gotas por campo visual en los grupos HFD es compatible con una expansión del tejido adiposo mediada principalmente por **hipertrofia**, coherente con lo descrito en modelos murinos. No obstante, al trabajar con campos de visión de tamaño fijo, este diseño no permite cuantificar el número total de adipocitos del depósito, por lo que no se puede descartar una contribución de la hiperplasia.
 
-En conjunto, el tamaño de los adipocitos depende del **tipo de dieta** y del **tiempo de exposición a la misma**, y no de la edad de los animales.
+En conjunto, el tamaño de los adipocitos depende del **tipo de dieta** y del **tiempo de exposición a la misma**, y no de la edad de los animales. \::: \:::::::
