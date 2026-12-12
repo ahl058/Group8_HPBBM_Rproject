@@ -270,7 +270,8 @@ p_gompertz_resids <- ggplot(gompertz_resids, aes(x = fitted, y = resid)) +
 ggsave("results/gompertz_residuals.png", plot = p_gompertz_resids, width = 9, height = 5.5)
 print(p_gompertz_resids)
 ```
-
+Respecto a los residuos, se pueden observar en las dos condiciones y en todas sus cepas que a valores muy bajos de OD600 los residuos son mayor que 0. Esto indica que el modelo infraestima el crecimiento en fases iniciales del cultivo. Dicho de otra manera, la medición empírica de la densidad óptica es mayor que la que predice el modelo a valores muy bajos. 
+A nivel experimental, este resultado indica que a tiempo 0h, ya se encuentra un valor positivo de densidad óptica, probablemente debido a las propias células inoculadas.  
 #### Modelo logístico
 
 A continuación, ajustaremos un modelo logístico con nlsLM() para tener otra alternativa sigmoidea frente a Gompertz. A diferencia de Gompertz (asimétrico), la curva logística es simétrica respecto a su punto de inflexión (xmid), donde alcanza la mitad de su asíntota (Asym.)
@@ -383,7 +384,7 @@ p_logistic_resids <- ggplot(logistic_resids, aes(x = fitted, y = resid)) +
 ggsave("results/logistic_residuals.png", plot = p_logistic_resids, width = 9, height = 5.5)
 print(p_logistic_resids)
 ```
-
+En el caso del modelo logístico, los residuos están más proximos a 0 que los del modelo de Gompertz. Sin embargo sigue apreciándose la infraestimación en las primeras horas del cultivo como veíamos en el modelo anterior, probablemente debido a los mismos factores. 
 #### Comparación entre Gompertz y Logístico
 
 Para seleccionar el modelo que mejor describe el crecimiento de E.coli en nuestros datos, comparamos el AIC medio y el RMSE medio de ambos ajustes:
@@ -494,8 +495,59 @@ p_td_box <- ggplot(logistic_analysis, aes(x = Cepa, y = doubling_time, fill = Co
 ggsave("results/boxplot_doubling_time.png", plot = p_td_box, width = 8, height = 5)
 print(p_td_box)
 ```
+4.  **ANOVA de dos factores con interacción y test de Tukey HSD**
 
-4.  **Comparación entre cepas dentro de cada condición (ANOVA y Tukey HSD)**
+Por último, realizaremos un ANOVA con los factores Cepa, Condition y su interacción. Esto último permite evaluar si el efecto de la arabinosa depende de la cepa o no. Por otra parte, el test de Tukey HSD permitirá identificar qué grupos difieren entre sí, corrigiendo por las comparaciones múltiples dentro de cada parámetro. 
+
+```{r}
+analisis_anova <- function(variable, datos) {
+
+  modelo <- aov(
+  as.formula(paste(variable, "~ Cepa * Condition")),
+  data = logistic_analysis
+)
+
+resultado <- summary(modelo)[[1]]
+
+p_interaccion <- resultado["Cepa:Condition", "Pr(>F)"]
+cat('El p-valor de la interacción es: ', p_interaccion)
+
+if (p_interaccion < 0.05) {
+
+  cat("\nInteracción significativa\n")
+
+  # Comparaciones entre las seis combinaciones
+  print(TukeyHSD(modelo, "Cepa:Condition"))
+
+} else {
+
+  print("Interacción no significativa")
+
+  # Efecto principal de Cepa
+  p_cepa <- resultado["Cepa", "Pr(>F)"]
+
+  if (p_cepa < 0.05) {
+    cat("Cepa es significativo, p-valor = ", p_cepa, '\n')
+    print(TukeyHSD(modelo, "Cepa"))
+  }else{print('Cepa no es significativo, p-valor = ', p_cepa, '\n')}
+
+  # Efecto principal de Condition
+  p_condition <- resultado["Condition", "Pr(>F)"]
+
+  if (p_condition < 0.05) {
+    cat('Condition es significativo, p-valor = ', p_condition)
+    # Solo hay dos niveles, así que basta con una comparación
+    print(TukeyHSD(modelo, "Condition"))
+  }else{print('La variable Condition no es significativa')}
+}}
+analisis_anova('Asym', logistic_analysis)
+analisis_anova('xmid', logistic_analysis)
+#analisis_anova('doubling_time', logistic_analysis)
+```
+
+
+
+5.  **Comparación entre cepas dentro de cada condición (ANOVA y Tukey HSD)**
 
 Separamos los datos en dos subconjuntos (Without Arabinose y With Arabinose) y aplicamos un **ANOVA de un factor** (aov()) seguido de la prueba post-hoc **Tukey HSD** (TukeyHSD()) para identificar qué pares de cepas presentan diferencias estadísticamente significativas (p\<0.05).
 
@@ -504,7 +556,7 @@ sin_ara <- logistic_analysis %>% filter(Condition == "Without Arabinose")
 con_ara <- logistic_analysis %>% filter(Condition == "With Arabinose")
 ```
 
-4.1 Comparación de cepas sin arabinosa
+5.1 Comparación de cepas sin arabinosa
 
 ```{r}
 # Asym sin arabinosa
@@ -523,7 +575,7 @@ summary(aov_td_sin)
 TukeyHSD(aov_td_sin)
 ```
 
-4.2 Comparación de cepas con arabinosa
+5.2 Comparación de cepas con arabinosa
 
 ```{r}
 # Asym con arabinosa
@@ -542,23 +594,7 @@ summary(aov_td_con)
 TukeyHSD(aov_td_con)
 ```
 
-5.  **Efecto de la arabinosa dentro de cada cepa (t-test)**
-
-Por último, realizamos pruebas **t de Student (t.test())** comparando With Arabinose frente a Without Arabinose dentro de cada cepa por separado, con el fin de comprobar si la adición de arabinosa modifica significativamente Asym o doubling_time.
-
-```{r}
-# Efecto de la arabinosa sobre Asym en cada cepa
-t.test(Asym ~ Condition, data = subset(logistic_analysis, Cepa == "WT"))
-t.test(Asym ~ Condition, data = subset(logistic_analysis, Cepa == "ΔpiPolB"))
-t.test(Asym ~ Condition, data = subset(logistic_analysis, Cepa == "ΔpiPolB+piPolB"))
-
-# Efecto de la arabinosa sobre doubling_time en cada cepa
-t.test(doubling_time ~ Condition, data = subset(logistic_analysis, Cepa == "WT"))
-t.test(doubling_time ~ Condition, data = subset(logistic_analysis, Cepa == "ΔpiPolB"))
-t.test(doubling_time ~ Condition, data = subset(logistic_analysis, Cepa == "ΔpiPolB+piPolB"))
-```
-
-6.  Comparación cuantitativa relativa entre grupos
+5.  Comparación cuantitativa relativa entre grupos
 
 Calculamos las razones (*fold-change*) entre las medias de los parámetros principales para cuantificar cuántas veces aumenta o disminuye cada variable respecto a la cepa control o tras la inducción con arabinosa:
 
