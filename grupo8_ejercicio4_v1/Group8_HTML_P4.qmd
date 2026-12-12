@@ -502,96 +502,48 @@ Por último, realizaremos un ANOVA con los factores Cepa, Condition y su interac
 ```{r}
 analisis_anova <- function(variable, datos) {
 
-  modelo <- aov(
-  as.formula(paste(variable, "~ Cepa * Condition")),
-  data = logistic_analysis
-)
+  modelo <- aov(as.formula(paste(variable, "~ Cepa * Condition")), data = datos)
 
-resultado <- summary(modelo)[[1]]
+  resultado <- summary(modelo)[[1]]
+  print(resultado)
+  p_interaccion <- resultado[3, "Pr(>F)"]
+  cat('\nEl p-valor de la interacción es: ', p_interaccion)
 
-p_interaccion <- resultado["Cepa:Condition", "Pr(>F)"]
-cat('El p-valor de la interacción es: ', p_interaccion)
-
-if (p_interaccion < 0.05) {
-
-  cat("\nInteracción significativa\n")
+  if (p_interaccion < 0.05) {
+    cat("\nInteracción significativa\n")
 
   # Comparaciones entre las seis combinaciones
-  print(TukeyHSD(modelo, "Cepa:Condition"))
+    print(TukeyHSD(modelo, "Cepa:Condition"))
 
-} else {
-
-  print("Interacción no significativa")
+  } else {
+    print("Interacción no significativa")
+    print('Tukey de las 6 combinaciones: ')
+    print(TukeyHSD(modelo, "Cepa:Condition"))
 
   # Efecto principal de Cepa
-  p_cepa <- resultado["Cepa", "Pr(>F)"]
+    p_cepa <- resultado[1, "Pr(>F)"]
+  
+    if (p_cepa < 0.05) {
+      cat("Cepa es significativo, p-valor = ", p_cepa, '\n')
+      print(TukeyHSD(modelo, "Cepa"))
+    }else{cat('Cepa no es significativo, p-valor = ', p_cepa, '\n')}
 
-  if (p_cepa < 0.05) {
-    cat("Cepa es significativo, p-valor = ", p_cepa, '\n')
-    print(TukeyHSD(modelo, "Cepa"))
-  }else{print('Cepa no es significativo, p-valor = ', p_cepa, '\n')}
+    # Efecto principal de Condition
+    p_condition <- resultado[2, "Pr(>F)"]
 
-  # Efecto principal de Condition
-  p_condition <- resultado["Condition", "Pr(>F)"]
-
-  if (p_condition < 0.05) {
-    cat('Condition es significativo, p-valor = ', p_condition)
-    # Solo hay dos niveles, así que basta con una comparación
-    print(TukeyHSD(modelo, "Condition"))
-  }else{print('La variable Condition no es significativa')}
+    if (p_condition < 0.05) {
+      cat('Condition es significativo, p-valor = ', p_condition)
+    }else{cat('La variable Condition no es significativa, p-valor = ', p_condition)}
 }}
 analisis_anova('Asym', logistic_analysis)
+```
+En el análisis ANOVA del parámetro "Asym", podemos ver que la interacción es significativa. Esto indica que la variación de Asym depende de la interacción entre la cepa y la condición. Esto lo podemos ver en la tabla generada por el test de Tukey. 
+```{r}
 analisis_anova('xmid', logistic_analysis)
-#analisis_anova('doubling_time', logistic_analysis)
 ```
 
-
-
-5.  **Comparación entre cepas dentro de cada condición (ANOVA y Tukey HSD)**
-
-Separamos los datos en dos subconjuntos (Without Arabinose y With Arabinose) y aplicamos un **ANOVA de un factor** (aov()) seguido de la prueba post-hoc **Tukey HSD** (TukeyHSD()) para identificar qué pares de cepas presentan diferencias estadísticamente significativas (p\<0.05).
-
 ```{r}
-sin_ara <- logistic_analysis %>% filter(Condition == "Without Arabinose")
-con_ara <- logistic_analysis %>% filter(Condition == "With Arabinose")
-```
-
-5.1 Comparación de cepas sin arabinosa
-
-```{r}
-# Asym sin arabinosa
-aov_asym_sin <- aov(Asym ~ Cepa, data = sin_ara)
-summary(aov_asym_sin)
-TukeyHSD(aov_asym_sin)
-
-# xmid sin arabinosa
-aov_xmid_sin <- aov(xmid ~ Cepa, data = sin_ara)
-summary(aov_xmid_sin)
-TukeyHSD(aov_xmid_sin)
-
-# doubling_time sin arabinosa
-aov_td_sin <- aov(doubling_time ~ Cepa, data = sin_ara)
-summary(aov_td_sin)
-TukeyHSD(aov_td_sin)
-```
-
-5.2 Comparación de cepas con arabinosa
-
-```{r}
-# Asym con arabinosa
-aov_asym_con <- aov(Asym ~ Cepa, data = con_ara)
-summary(aov_asym_con)
-TukeyHSD(aov_asym_con)
-
-# xmid con arabinosa
-aov_xmid_con <- aov(xmid ~ Cepa, data = con_ara)
-summary(aov_xmid_con)
-TukeyHSD(aov_xmid_con)
-
-# doubling_time con arabinosa
-aov_td_con <- aov(doubling_time ~ Cepa, data = con_ara)
-summary(aov_td_con)
-TukeyHSD(aov_td_con)
+analisis_anova('doubling_time', logistic_analysis)
 ```
 
 5.  Comparación cuantitativa relativa entre grupos
