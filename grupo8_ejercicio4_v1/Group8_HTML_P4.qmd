@@ -497,8 +497,7 @@ print(p_td_box)
 ```
 4.  **ANOVA de dos factores con interacción y test de Tukey HSD**
 
-Por último, realizaremos un ANOVA con los factores Cepa, Condition y su interacción. Esto último permite evaluar si el efecto de la arabinosa depende de la cepa o no. Por otra parte, el test de Tukey HSD permitirá identificar qué grupos difieren entre sí, corrigiendo por las comparaciones múltiples dentro de cada parámetro. 
-
+Por último, realizaremos un ANOVA de dos factores (Cepa y Condition) que incluye su interacción. El término de interacción permite evaluar si el efecto de la arabinosa depende de la cepa. Además, el test de Tukey HSD permitirá identificar qué grupos difieren entre sí, corrigiendo por comparaciones múltiples dentro de cada análisis.
 ```{r}
 analisis_anova <- function(variable, datos) {
 
@@ -537,15 +536,17 @@ analisis_anova <- function(variable, datos) {
 }}
 analisis_anova('Asym', logistic_analysis)
 ```
-En el análisis ANOVA del parámetro "Asym", podemos ver que la interacción es significativa. Esto indica que la variación de Asym depende de la interacción entre la cepa y la condición. Esto lo podemos ver en la tabla generada por el test de Tukey. 
+La interacción entre cepa y condición es significativa (p = 0,0014), por lo que el efecto de la arabinosa sobre Asym depende de la cepa. También son significativos los efectos principales de cepa (p = 5,9 × 10⁻⁸) y condición (p = 0,040), pero deben interpretarse teniendo en cuenta la interacción.
+
+El test de Tukey muestra que la cepa complementada (ΔpiPolB+piPolB) alcanza con arabinosa un Asym mayor que sin ella (diferencia = 0,573; p ajustada = 0,0015). Con arabinosa no difiere significativamente del WT (p = 0,852), mientras que sin arabinosa es inferior al WT en la misma condición sin inductor (diferencia = 0,803; p < 0,001). La arabinosa no produce cambios significativos en el WT (p = 0,964) ni en ΔpiPolB (p > 0,999). Estos resultados son compatibles con una complementación del fenotipo al inducir la expresión de piPolB.
 ```{r}
 analisis_anova('xmid', logistic_analysis)
 ```
-
+La interacción no es significativa (p = 0,254), ni tampoco el efecto de la condición (p = 0,514). En cambio, la cepa sí tiene un efecto significativo (p = 0,0059). Según el test de Tukey, ΔpiPolB presenta un xmid mayor que el WT (diferencia = 0,581; p ajustada = 0,0052), es decir, alcanza más tarde el punto medio de su curva. La cepa complementada no difiere significativamente del WT (p = 0,052) ni de ΔpiPolB (p = 0,530).
 ```{r}
 analisis_anova('doubling_time', logistic_analysis)
 ```
-
+La interacción (p = 0,526) y el efecto de la condición (p = 0,971) no son significativos, pero sí el efecto de la cepa (p = 0,023). ΔpiPolB presenta un tiempo de duplicación menor que el WT (diferencia = 0,086; p ajustada = 0,024). La cepa complementada no difiere significativamente del WT (p = 0,085) ni de ΔpiPolB (p = 0,803).
 5.  Comparación cuantitativa relativa entre grupos
 
 Calculamos las razones (*fold-change*) entre las medias de los parámetros principales para cuantificar cuántas veces aumenta o disminuye cada variable respecto a la cepa control o tras la inducción con arabinosa:
@@ -574,13 +575,21 @@ ara_effect <- task4_summary %>%
 
 print(ara_effect)
 ```
+Las razones muestran que la diferencia más marcada se da en Asym. Sin arabinosa, ΔpiPolB y ΔpiPolB+piPolB alcanzan 0,74 y 0,76 veces el valor de WT, respectivamente. Con arabinosa, ΔpiPolB se mantiene en 0,76 veces, mientras que la cepa complementada llega a 0,96 veces. Dentro de esta última, la arabinosa multiplica Asym por 1,23, frente a valores cercanos a 1 en WT (0,97) y ΔpiPolB (0,99).
 
-### Conclusiones
+En xmid, sin arabinosa las dos cepas derivadas de ΔpiPolB presentan valores 1,15 veces superiores a los de WT. Con arabinosa, la razón es de 1,10 en ΔpiPolB y de 1,03 en la cepa complementada. Aunque esto sugiere una tendencia a la recuperación, la interacción no es significativa (p = 0,254), por lo que no puede concluirse que la inducción modifique xmid.
 
-1.  **¿Se ve afectado el crecimiento por la ausencia de piPolB?** Sí. Tras seleccionar el modelo logístico frente al de Gompertz por presentar un mejor ajuste global (AIC y RMSE menores), vemos que ΔpiPolB alcanza un crecimiento máximo (Asym) significativamente menor que WT tanto sin arabinosa (2,46 vs. 3,31, 0,74 veces el valor de WT; Tukey p = 0,0000571) como con arabinosa (2,43 vs. 3,21, 0,76 veces WT; Tukey p = 0,0004928). Además, sin arabinosa retrasa el tiempo al punto medio (xmid: 5,19 h vs. 4,50 h, 1,15 veces; Tukey p = 0,00478), lo que sugiere una progresión más lenta hacia la densidad máxima.
+En doubling_time, las razones respecto a WT oscilan entre 0,87 y 0,94 para las cepas derivadas de ΔpiPolB, y los cambios asociados a la arabinosa son pequeños (entre 0,96 y 1,05 veces).
 
-2.  **¿Recupera la expresión de piPolB los niveles de crecimiento?** Sí. En la cepa complementada ΔpiPolB+piPolB, la inducción con arabinosa aumenta significativamente Asym de 2,50 a 3,07 (1,23 veces; t-test p = 0,01227), alcanzando niveles equivalentes a WT con arabinosa (3,07 vs. 3,21, 0,96 veces WT; Tukey p = 0,562) y superiores a ΔpiPolB (2,43; Tukey p = 0,00190). Esto indica que la expresión de piPolB rescata el fenotipo de crecimiento máximo.
+Estas razones describen la magnitud de las diferencias, pero no indican por sí solas si son significativas, por lo que deben interpretarse junto con los resultados del ANOVA y del test de Tukey.
+  ### Conclusiones
 
-3.  **¿Afecta por sí sola la arabinosa al crecimiento?** No. En las cepas sin plásmido complementario, la adición de arabinosa no cambia de forma significativa Asym ni en WT (3,21 vs. 3,31, 0,97 veces, p = 0,4668) ni en ΔpiPolB (2,43 vs. 2,46, 0,99 veces, p = 0,7675). Por tanto, el inductor por sí solo no altera el crecimiento y la recuperación en ΔpiPolB+piPolB es específica de piPolB.
+1.  **¿Se ve afectado el crecimiento por la ausencia de piPolB?** Sí, aunque no en el mismo sentido en todos los parámetros. Tras seleccionar el modelo logístico frente al de Gompertz por presentar un mejor ajuste global (AIC y RMSE menores), vemos que ΔpiPolB alcanza un crecimiento máximo (Asym) significativamente menor que WT, tanto sin arabinosa (2,46 vs. 3,31, 0,74 veces el valor de WT; Tukey p < 0,001) como con arabinosa (2,43 vs. 3,21, 0,76 veces WT; Tukey p < 0,001). Además, considerando ambas condiciones en conjunto, ΔpiPolB presenta un xmid mayor que WT (diferencia de 0,58 h; Tukey p = 0,0052), es decir, alcanza más tarde el punto medio de su curva.
 
-4.  **¿Cómo cambia cuantitativamente el doubling_time?** No muestra diferencias estadísticamente significativas entre cepas ni entre condiciones (ANOVA p \> 0,09; t-test p \> 0,43). Cuantitativamente, los valores medios se mantienen cercanos: sin arabinosa son 0,766 h (WT), 0,690 h (ΔpiPolB, 0,90 veces WT) y 0,676 h (ΔpiPolB+piPolB, 0,88 veces WT); con arabinosa son 0,756 h (WT), 0,661 h (ΔpiPolB, 0,87 veces WT) y 0,713 h (ΔpiPolB+piPolB, 0,94 veces WT). En conjunto, piPolB parece influir más en el rendimiento máximo (Asym) que en la velocidad de duplicación exponencial.
+2.  **¿Recupera la expresión de piPolB los niveles de crecimiento?** Sí en el crecimiento máximo. En la cepa complementada ΔpiPolB+piPolB, la inducción con arabinosa aumenta significativamente Asym de 2,50 a 3,07 (1,23 veces; Tukey p = 0,0015), alcanzando un valor sin diferencias significativas con WT con arabinosa (3,07 vs. 3,21, 0,96 veces WT; Tukey p = 0,852) y superior al de ΔpiPolB (2,43; Tukey p < 0,001). En xmid y doubling_time no se observa un efecto de la inducción dependiente de la cepa (interacción p = 0,254 y p = 0,526, respectivamente).
+
+3.  **¿Afecta por sí sola la arabinosa al crecimiento?** No se observan evidencias de ello. En las cepas sin plásmido complementario, la arabinosa no cambia significativamente Asym ni en WT (3,21 vs. 3,31, 0,97 veces; Tukey p = 0,964) ni en ΔpiPolB (2,43 vs. 2,46, 0,99 veces; Tukey p > 0,999). Tampoco tiene un efecto principal significativo sobre xmid (p = 0,514) ni doubling_time (p = 0,971). Esto apoya que la recuperación de Asym en ΔpiPolB+piPolB se debe a la expresión de piPolB y no al inductor en sí.
+
+4.  **¿Cómo cambia cuantitativamente el doubling_time?** Existe un efecto significativo de la cepa (ANOVA p = 0,023), pero no de la condición (p = 0,971) ni de la interacción (p = 0,526). Sin arabinosa, los valores medios son 0,766 h (WT), 0,690 h (ΔpiPolB, 0,90 veces WT) y 0,676 h (ΔpiPolB+piPolB, 0,88 veces WT); con arabinosa son 0,756 h (WT), 0,661 h (ΔpiPolB, 0,87 veces WT) y 0,713 h (ΔpiPolB+piPolB, 0,94 veces WT). Considerando ambas condiciones, ΔpiPolB se duplica en menos tiempo que WT (diferencia de 0,086 h; Tukey p = 0,024), mientras que la cepa complementada no difiere significativamente de WT (p = 0,085) ni de ΔpiPolB (p = 0,803).
+
+En conjunto, la ausencia de piPolB reduce el rendimiento máximo a pesar de que ΔpiPolB muestra un tiempo de duplicación menor, y la inducción de piPolB en la cepa complementada recupera el rendimiento máximo.
