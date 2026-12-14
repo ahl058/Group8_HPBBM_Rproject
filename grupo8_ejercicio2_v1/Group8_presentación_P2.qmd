@@ -41,13 +41,54 @@ library(DT)
 .reveal { font-size: 26px; }
 .reveal h1 { font-size: 1.7em; }
 .reveal h2 { font-size: 1.4em; }
+
+#esquema svg {
+  width: auto !important;
+  height: auto !important;
+  max-width: 100% !important;
+  max-height: 630px !important;
+}
+/* Texto del esquema en negro */
+#esquema svg .nodeLabel,
+#esquema svg .nodeLabel p,
+#esquema svg .edgeLabel,
+#esquema svg .edgeLabel p {
+  color: #000000 !important;
+}
+
+#esquema svg text,
+#esquema svg tspan {
+  fill: #000000 !important;
+}
 ```
+## Background biológico e hipótesis {#esquema .unnumbered .unlisted}  
+```{mermaid}
+%%| fig-width: 11
+%%| fig-height: 6
+flowchart LR
+  A["Tejido adiposo blanco"] --> B["Almacena energía"]
+  B --> C["Triglicéridos"]
+  C --> D["Gran gota lipídica"]
+  A --> E["Protege órganos como<br>hígado y músculo esquelético"]
+  E --> F["Lipotoxicidad"]
 
-El tejido adiposo blanco almacena energía en forma de triglicéridos, protegiendo a órganos como el hígado y el músculo esquelético frente a la lipotoxicidad.
+  G["Exceso calórico"] --> H["Tejido"]
+  H --> I["Hiperplasia"]
+  H --> J["Hipertrofia adipocitaria"]
+  J -.- K["Mecanismo predominante<br>en modelos murinos a<br>corto plazo"]
 
-Ante un exceso calórico por dieta alta en grasas (HFD), el tejido responde mediante hiperplasia e hipertrofia adipocitaria (mecanismo predominante a corto plazo en modelos murinos).
+  L["Evaluar"] --> M["↑↑ Tamaño adipocitario"]
+  M -- "¿por...?" --> N["Tipo de dieta<br>Tiempo de exposición"]
+  N --> O["CTRL vs. HFD"]
+  N --> P["HFD.4 vs HFD. 7"]
+  M -- "¿o por...?" --> Q["Crecimiento y maduración<br>por edad"]
+  Q --> R["CTRL. 4 vs. CTRL. 7"]
 
-Nuestra hipótesis (y objetivo) es evaluar mediante análisis histológico y morfométrico si el aumento del tamaño adipocitario está determinado por el tipo de dieta (HFD vs. CTRL) y el tiempo de exposición (4 vs. 7 semanas), o si responde únicamente al crecimiento y maduración natural por la edad.
+  classDef inicio fill:#dce9f5,stroke:#2166AC,stroke-width:2px
+  class A,G,L inicio
+  classDef final fill:#fde2d4,stroke:#D73027,stroke-width:2px
+  class O,P,R,K,D final
+```
 
 # **Diseño experimental**
 
