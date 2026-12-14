@@ -1,6 +1,6 @@
 ---
 title: "Grupo 8: Proyecto 2; Estudio del tejido adiposo de ratón"
-author: "Alicia Esteban Navajo, Alejandro Hernández López y Carla Montero García"
+author: "Alicia Esteban, Alejandro Hernández López y Carla Montero García"
 format: 
   revealjs:
     width: 1280
@@ -12,26 +12,9 @@ format:
     scrollable: true
     toc: true
     toc-title: "Índice"
-    toc-depth: 1
+    toc-depth: 2
 editor: visual
 ---
-
-```{css, echo = FALSE}
-.reveal .title,
-.reveal h1.title {
-  font-size: 2.5em !important;
-  line-height: 1.15 !important;
-}
-.reveal {
-  font-size: 26px;
-}
-.reveal h1 {
-  font-size: 1.7em;
-}
-.reveal h2 {
-  font-size: 1.4em;
-}
-```
 
 ```{r}
 #| label: setup
@@ -48,6 +31,17 @@ library(DT)
 ```
 
 # **Background biológico e hipótesis**
+
+```{css, echo = FALSE}
+.reveal .title,
+.reveal h1.title {
+  font-size: 2.5em !important;
+  line-height: 1.15 !important;
+}
+.reveal { font-size: 26px; }
+.reveal h1 { font-size: 1.7em; }
+.reveal h2 { font-size: 1.4em; }
+```
 
 El tejido adiposo blanco almacena energía en forma de triglicéridos, protegiendo a órganos como el hígado y el músculo esquelético frente a la lipotoxicidad.
 
@@ -285,8 +279,8 @@ datatable(
 ::: {.column width="32%"}
 **Conclusiones:**
 
-- Muestra los `5` grupos experimentales en una vista **directa** y **compacta**.
-- Evidencia el **incremento del área media** bajo dieta **`HFD`** frente a controles.
+- Muestra los `5` grupos experimentales en una vista directa y compacta.
+- Evidencia el incremento del área media bajo dieta `HFD` frente a controles.
 - Refuerza la expansión adipocitaria asociada a la dieta alta en grasas.
 :::
 :::::
@@ -332,11 +326,11 @@ anova_cond(
 ::: {.column width="36%"}
 **Conclusiones:**
 
-- **No se rechaza** la hipótesis nula de igualdad de medias.
+- No se rechaza la hipótesis nula de igualdad de medias.
 - No se aplica el test post-hoc de Tukey.
-- El **tamaño medio** de los adipocitos permanece **estable** durante las 7 semanas con dieta estándar.
+- El tamaño medio de los adipocitos permanece estable durante las 7 semanas con dieta estándar.
 - El envejecimiento o el paso del tiempo por sí solos no inducen hipertrofia adipocitaria.
-- Los **grupos control** son una referencia **estable** para evaluar el efecto de la dieta alta en grasas (`HFD`).
+- Los grupos control son una referencia estable para evaluar el efecto de la dieta alta en grasas (`HFD`).
 :::
 :::::
 
@@ -371,8 +365,8 @@ tabla_wilcox <- data.frame(
 ::: {.column width="42%"}
 **¿Qué hace este código?**
 
-- Aplica `wilcox.test()` **por separado** en semana 4 y semana 7 comparando `CTRL` frente a `HFD` a nivel de ratón.
-- Reúne ambos $p$-valores y aplica `p.adjust(..., method = "BH")` para controlar la tasa de falsos descubrimientos (**FDR**).
+- Aplica `wilcox.test()` por separado en semana 4 y semana 7 comparando `CTRL` frente a `HFD` a nivel de ratón.
+- Reúne ambos $p$-valores y aplica `p.adjust(..., method = "BH")` para controlar la tasa de falsos descubrimientos (FDR).
 - Construye `tabla_wilcox` con el estadístico de Wilcoxon, el $p$-valor bruto y el $p$-valor ajustado.
 :::
 :::::
@@ -393,9 +387,9 @@ datatable(
 
 **Conclusiones:**
 
-- **Diferencias** altamente **significativas** entre los grupos de dieta alta en grasas y sus controles tanto a las 4 semanas (`HFD.4` vs. `CTRL.4`) como a las 7 semanas (`HFD.7` vs. `CTRL.7`).
+- Diferencias altamente significativas entre los grupos de dieta alta en grasas y sus controles tanto a las 4 semanas (`HFD.4` vs. `CTRL.4`) como a las 7 semanas (`HFD.7` vs. `CTRL.7`).
 - Ambos p-valores ajustados quedan muy por debajo de $\alpha = 0{,}05$.
-- Se confirma estadísticamente que la **dieta rica en grasas** induce una **hipertrofia adipocitaria** marcada ya desde la semana 4.
+- Se confirma estadísticamente que la dieta rica en grasas induce una hipertrofia adipocitaria marcada ya desde la semana 4.
 - El efecto persiste y se consolida en la semana 7.
 
 # **Task 4: Test de permutación**
@@ -447,9 +441,9 @@ test_permutaciones <- function(datos, grupo_ctrl, grupo_hfd, n_iter = 1000, titu
 ::: {.column width="35%"}
 **¿Qué hace este código?**
 
-- Fija la semilla (`set.seed(100)`) para asegurar **reproducibilidad**.
-- Simula la **distribución nula** permutando `1000` veces las etiquetas de grupo.
-- Calcula el p-valor **empírico** y grafica la **diferencia observada** frente a la nula.
+- Fija la semilla (`set.seed(100)`) para asegurar reproducibilidad.
+- Simula la distribución nula permutando `1000` veces las etiquetas de grupo.
+- Calcula el p-valor empírico y grafica la diferencia observada frente a la nula.
 :::
 :::::
 
@@ -467,9 +461,9 @@ test_permutaciones(adip_per_mouse, "CTRL.4", "HFD.4", 1000, "Permutaciones: Sema
 
 **Conclusiones:**
 
-- **Diferencia** estadísticamente **significativa** en la semana 4 ($p < 0{,}001$).
+- Diferencia estadísticamente significativa en la semana 4 ($p < 0{,}001$).
 - La distribución nula se centra en $0$, mientras que el valor observado queda desplazado a la derecha, fuera del azar.
-- La dieta alta en grasas ya provoca un **aumento** claro del **tamaño medio** de los adipocitos a las 4 semanas.
+- La dieta alta en grasas ya provoca un aumento claro del tamaño medio de los adipocitos a las 4 semanas.
 
 ------------------------------------------------------------------------
 
@@ -485,7 +479,7 @@ test_permutaciones(adip_per_mouse, "CTRL.7", "HFD.7", 1000, "Permutaciones: Sema
 
 **Conclusiones:**
 
-- **Diferencia** estadísticamente **significativa** en la semana 7 ($p < 0{,}001$).
+- Diferencia estadísticamente significativa en la semana 7 ($p < 0{,}001$).
 - Ninguna iteración aleatoria alcanza o supera la diferencia observada.
 - Se rechaza $H_0$: el efecto de hipertrofia por dieta `HFD` persiste y se consolida a las 7 semanas.
 
@@ -503,8 +497,8 @@ test_permutaciones(adip_per_mouse, "CTRL.4", "CTRL.7", 1000, "Permutaciones: Con
 
 **Conclusiones:**
 
-- La diferencia **observada** entre controles de las semanas 4 y 7 cae dentro de lo esperado por azar bajo la distribución nula.
-- Confirma que la evolución temporal en el grupo control **no** explica por sí sola la hipertrofia observada en `HFD`.
+- La diferencia observada entre controles de las semanas 4 y 7 cae dentro de lo esperado por azar bajo la distribución nula.
+- Confirma que la evolución temporal en el grupo control no explica por sí sola la hipertrofia observada en `HFD`.
 
 ------------------------------------------------------------------------
 
@@ -553,7 +547,7 @@ wilcox.test(mean_mouse ~ m.id, data = subset(adip_per_mouse, m.id == "CTRL.4" | 
 
 **Conclusiones:**
 
-- El contraste entre `CTRL.4` y `CTRL.7` **no** es significativo ($p = 0{,}7959 > 0{,}05$), confirmando que el paso del tiempo por sí solo no modifica el tamaño adipocitario.
+- El contraste entre `CTRL.4` y `CTRL.7` no es significativo ($p = 0{,}7959 > 0{,}05$), confirmando que el paso del tiempo por sí solo no modifica el tamaño adipocitario.
 
 ## **Task 5(II): Comparación global entre todos los grupos**
 
@@ -592,9 +586,9 @@ wilcox.test(mean_mouse ~ m.id, data = subset(adip_per_mouse , m.id == "HFD.4" | 
 
 **Conclusiones:**
 
-- **Diferencia significativa** entre `HFD.4` y `HFD.7` ($p = 1{,}083 \times 10^{-5}$), con mayor área media a las 7 semanas.
+- Diferencia significativa entre `HFD.4` y `HFD.7` ($p = 1{,}083 \times 10^{-5}$), con mayor área media a las 7 semanas.
 - Sin diferencias entre `CTRL.4` y `CTRL.7`, el aumento se debe a la exposición prolongada a `HFD`, no a la edad.
-- La hipertrofia adipocitaria es progresiva y se acentúa con el tiempo mientras se mantenga dieta HFD.
+- La hipertrofia adipocitaria es progresiva y se acentúa con el tiempo.
 
 # **Conclusiones y limitaciones**
 
@@ -609,3 +603,5 @@ La menor cantidad de gotas por campo visual en los grupos `HFD` encaja con una e
 Como trabajamos con campos de visión de tamaño fijo, este diseño no permite cuantificar el número total de adipocitos del depósito, por lo que no se puede descartar una contribución de la hiperplasia.
 
 En conjunto, el tamaño de los adipocitos depende del **tipo de dieta** y del **tiempo de exposición a la misma**, y no de la edad de los animales.
+
+# **¡Gracias por vuestra atención!** {.unnumbered .unlisted}
