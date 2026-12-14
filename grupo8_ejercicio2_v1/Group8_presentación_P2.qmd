@@ -16,23 +16,6 @@ format:
 editor: visual
 ---
 
-```{css, echo = FALSE}
-.reveal .title,
-.reveal h1.title {
-  font-size: 2.5em !important;
-  line-height: 1.15 !important;
-}
-.reveal {
-  font-size: 26px;
-}
-.reveal h1 {
-  font-size: 1.7em;
-}
-.reveal h2 {
-  font-size: 1.4em;
-}
-```
-
 ```{r}
 #| label: setup
 #| include: false 
@@ -48,6 +31,17 @@ library(DT)
 ```
 
 # **Background biológico e hipótesis**
+
+```{css, echo = FALSE}
+.reveal .title,
+.reveal h1.title {
+  font-size: 2.5em !important;
+  line-height: 1.15 !important;
+}
+.reveal { font-size: 26px; }
+.reveal h1 { font-size: 1.7em; }
+.reveal h2 { font-size: 1.4em; }
+```
 
 El tejido adiposo blanco almacena energía en forma de triglicéridos, protegiendo a órganos como el hígado y el músculo esquelético frente a la lipotoxicidad.
 
@@ -105,7 +99,7 @@ Funciona de la siguiente manera:
 
 - **Conversión de variables:** Convierte `mouse`, `weeks` e `image` en **factores** para evitar que R los trate como variables numéricas continuas.
 :::
-:::
+:::::
 
 ## **Corrección de erratas y limpieza de la estructura**
 
@@ -196,7 +190,7 @@ adip_per_group <- adip_clean %>%
 - **`adip_per_group`**: agrupa solo por `m.id` para resumir la media por grupo experimental.
 - **`.groups = "drop"` y `as.data.frame()`**: liberan la agrupación y devuelven un *data frame* estándar.
 :::
-:::
+:::::
 
 ## **Tablas interactivas (imagen, ratón y grupo)**
 
@@ -229,7 +223,7 @@ datatable(
 :::
 :::::
 
----
+------------------------------------------------------------------------
 
 ### **Tablas interactivas (II): Por ratón**
 
@@ -260,7 +254,7 @@ datatable(
 :::
 :::::
 
----
+------------------------------------------------------------------------
 
 ### **Tablas interactivas (III): Por grupo**
 
@@ -290,6 +284,7 @@ datatable(
 - Refuerza la expansión adipocitaria asociada a la dieta alta en grasas.
 :::
 :::::
+
 # **Task 3: ANOVA en controles y contraste HFD vs. CTRL**
 
 ## **ANOVA en grupos control (`CTRL.0`, `CTRL.4` y `CTRL.7`)**
@@ -390,16 +385,12 @@ datatable(
 )
 ```
 
-
-
-
 **Conclusiones:**
 
 - Diferencias altamente significativas entre los grupos de dieta alta en grasas y sus controles tanto a las 4 semanas (`HFD.4` vs. `CTRL.4`) como a las 7 semanas (`HFD.7` vs. `CTRL.7`).
 - Ambos p-valores ajustados quedan muy por debajo de $\alpha = 0{,}05$.
 - Se confirma estadísticamente que la dieta rica en grasas induce una hipertrofia adipocitaria marcada ya desde la semana 4.
 - El efecto persiste y se consolida en la semana 7.
-
 
 # **Task 4: Test de permutación**
 
@@ -456,7 +447,7 @@ test_permutaciones <- function(datos, grupo_ctrl, grupo_hfd, n_iter = 1000, titu
 :::
 :::::
 
----
+------------------------------------------------------------------------
 
 ## **Semana 4 (`CTRL.4` vs. `HFD.4`)**
 
@@ -474,7 +465,7 @@ test_permutaciones(adip_per_mouse, "CTRL.4", "HFD.4", 1000, "Permutaciones: Sema
 - La distribución nula se centra en $0$, mientras que el valor observado queda desplazado a la derecha, fuera del azar.
 - La dieta alta en grasas ya provoca un aumento claro del tamaño medio de los adipocitos a las 4 semanas.
 
----
+------------------------------------------------------------------------
 
 ## **Semana 7 (`CTRL.7` vs. `HFD.7`)**
 
@@ -492,7 +483,7 @@ test_permutaciones(adip_per_mouse, "CTRL.7", "HFD.7", 1000, "Permutaciones: Sema
 - Ninguna iteración aleatoria alcanza o supera la diferencia observada.
 - Se rechaza $H_0$: el efecto de hipertrofia por dieta `HFD` persiste y se consolida a las 7 semanas.
 
----
+------------------------------------------------------------------------
 
 ## **Controles (`CTRL.4` vs. `CTRL.7`)**
 
@@ -509,7 +500,7 @@ test_permutaciones(adip_per_mouse, "CTRL.4", "CTRL.7", 1000, "Permutaciones: Con
 - La diferencia observada entre controles de las semanas 4 y 7 cae dentro de lo esperado por azar bajo la distribución nula.
 - Confirma que la evolución temporal en el grupo control no explica por sí sola la hipertrofia observada en `HFD`.
 
----
+------------------------------------------------------------------------
 
 ## **Conclusiones generales del test de permutaciones**
 
@@ -605,10 +596,12 @@ wilcox.test(mean_mouse ~ m.id, data = subset(adip_per_mouse , m.id == "HFD.4" | 
 
 - **Efecto de la edad:** no se detectan diferencias significativas entre `CTRL.0`, `CTRL.4` y `CTRL.7`, por lo que el crecimiento y la edad natural no explican por sí solos el aumento del tamaño adipocitario.
 
-- **Efecto del tiempo de exposición:** los adipocitos de los ratones `HFD.7` > `HFD.4` y, como los controles no cambian con el tiempo, se atribuye a que la hipertrofia es progresiva y no se estabiliza tras las primeras 4 semanas.
+- **Efecto del tiempo de exposición:** los adipocitos de los ratones `HFD.7` \> `HFD.4` y, como los controles no cambian con el tiempo, se atribuye a que la hipertrofia es progresiva y no se estabiliza tras las primeras 4 semanas.
 
 La menor cantidad de gotas por campo visual en los grupos `HFD` encaja con una expansión del tejido adiposo mediada por **hipertrofia**.
 
 Como trabajamos con campos de visión de tamaño fijo, este diseño no permite cuantificar el número total de adipocitos del depósito, por lo que no se puede descartar una contribución de la hiperplasia.
 
 En conjunto, el tamaño de los adipocitos depende del **tipo de dieta** y del **tiempo de exposición a la misma**, y no de la edad de los animales.
+
+# **¡Gracias por vuestra atención!** {.unnumbered .unlisted}
